@@ -33,10 +33,10 @@ test('plugin manifest points to the shared regional MCP definitions', () => {
     fs.readFileSync(path.join(REPOSITORY_ROOT, '.codex-plugin', 'plugin.json'), 'utf8')
   );
   const definitions = JSON.parse(
-    fs.readFileSync(path.join(REPOSITORY_ROOT, '.mcp.json'), 'utf8')
+    fs.readFileSync(path.join(REPOSITORY_ROOT, 'platforms', 'codex', '.mcp.json'), 'utf8')
   ).mcpServers;
 
-  assert.equal(manifest.mcpServers, './.mcp.json');
+  assert.equal(manifest.mcpServers, './platforms/codex/.mcp.json');
   assert.equal(Object.hasOwn(manifest, 'apps'), false);
   assert.equal(fs.existsSync(path.join(REPOSITORY_ROOT, '.app.json')), false);
   assert.deepEqual(

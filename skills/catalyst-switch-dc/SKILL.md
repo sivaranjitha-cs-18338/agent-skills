@@ -2,7 +2,7 @@
 name: catalyst-switch-dc
 description: "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex runs the bundled helper; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'."
 metadata:
-  version: "1.0.1"
+  version: "1.0.0"
 ---
 
 # Switch the Catalyst MCP Data Center
@@ -32,14 +32,14 @@ The procedure below is **Codex only**. It runs `codex plugin list` and edits `~/
 
    | DC | Endpoint |
    |----|----------|
-   | US | `https://catalyst.zohomcp.com/mcp/message` |
-   | EU | `https://catalyst.zohomcp.eu/mcp/message` |
-   | IN | `https://catalyst.zohomcp.in/mcp/message` |
-   | AU | `https://catalyst.zohomcp.com.au/mcp/message` |
-   | CA | `https://catalyst.zohomcp.ca/mcp/message` |
-   | SA | `https://catalyst.zohomcp.sa/mcp/message` |
-   | JP | `https://catalyst.zohomcp.jp/mcp/message` |
-   | UAE | `https://catalyst.zohomcp.ae/mcp/message` |
+   | US | `https://zcatalyst.zohomcp.com/mcp/message` |
+   | EU | `https://zcatalyst.zohomcp.eu/mcp/message` |
+   | IN | `https://zcatalyst.zohomcp.in/mcp/message` |
+   | AU | `https://zcatalyst.zohomcp.com.au/mcp/message` |
+   | CA | `https://zcatalyst.zohomcp.ca/mcp/message` |
+   | SA | `https://zcatalyst.zohomcp.sa/mcp/message` |
+   | JP | `https://zcatalyst.zohomcp.jp/mcp/message` |
+   | UAE | `https://zcatalyst.zohomcp.ae/mcp/message` |
 
 3. Run `codex plugin list --json` and find the enabled entry whose `name` is `catalyst-by-zoho`. Use its `source.path` as `<installed-plugin-path>`. If more than one enabled entry matches, ask which installation to configure.
 4. Run the bundled helper with permission to update the user-level Codex configuration:

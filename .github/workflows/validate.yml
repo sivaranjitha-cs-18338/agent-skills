@@ -22,6 +22,9 @@ jobs:
       - name: Shared MCP config in sync with the DC list
         run: node tools/gen-mcp.js --check
 
+      - name: Skills manifest (Skills over MCP) in sync and valid
+        run: node tools/gen-skills-manifest.js --check
+
       - name: Manifest JSON files parse
         run: |
           for f in $(git ls-files '*.json'); do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done

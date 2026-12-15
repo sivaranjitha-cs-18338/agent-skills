@@ -11,14 +11,14 @@ The Catalyst global MCP endpoint changes by data center. Use the URL that matche
 
 | DC | Region | Global MCP URL (full — use as-is, do not append anything) |
 |------|------|------|
-| US | United States | `https://catalyst.zohomcp.com/mcp/message` |
-| EU | Europe | `https://catalyst.zohomcp.eu/mcp/message` |
-| IN | India | `https://catalyst.zohomcp.in/mcp/message` |
-| AU | Australia | `https://catalyst.zohomcp.com.au/mcp/message` |
-| CA | Canada | `https://catalyst.zohomcp.ca/mcp/message` |
-| SA | Saudi Arabia | `https://catalyst.zohomcp.sa/mcp/message` |
-| JP | Japan | `https://catalyst.zohomcp.jp/mcp/message` |
-| UAE | United Arab Emirates | `https://catalyst.zohomcp.ae/mcp/message` |
+| US | United States | `https://zcatalyst.zohomcp.com/mcp/message` |
+| EU | Europe | `https://zcatalyst.zohomcp.eu/mcp/message` |
+| IN | India | `https://zcatalyst.zohomcp.in/mcp/message` |
+| AU | Australia | `https://zcatalyst.zohomcp.com.au/mcp/message` |
+| CA | Canada | `https://zcatalyst.zohomcp.ca/mcp/message` |
+| SA | Saudi Arabia | `https://zcatalyst.zohomcp.sa/mcp/message` |
+| JP | Japan | `https://zcatalyst.zohomcp.jp/mcp/message` |
+| UAE | United Arab Emirates | `https://zcatalyst.zohomcp.ae/mcp/message` |
 
 
 **Step 2 — Add your DC-specific URL to your AI client:**

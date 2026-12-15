@@ -78,6 +78,18 @@ function parseSemver(s) {
   return m ? [+m[1], +m[2], +m[3]] : null;
 }
 
+// CLI 2.x: `catalyst status --json` returns { ok, data: { auth: { signedIn, dc }, ... } }.
+// Returns data, or null when the output is not that envelope.
+function readStatus() {
+  const raw = runCmd('catalyst status --json', 8000);
+  try {
+    const doc = JSON.parse(raw);
+    return doc && doc.ok && doc.data ? doc.data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function gte(a, b) {
   for (let i = 0; i < 3; i++) {
     if (a[i] > b[i]) return true;
@@ -106,7 +118,7 @@ function findCatalystMcp(projectRoot) {
   };
   add(projectRoot, 'project');
   add(process.cwd(), 'cwd');
-  add(process.env.CLAUDE_PLUGIN_ROOT, 'plugin');
+  add(process.env.CLAUDE_PLUGIN_ROOT && path.join(process.env.CLAUDE_PLUGIN_ROOT, 'platforms', 'claude'), 'plugin');
 
   for (const { p, label } of candidates) {
     const cfg = readJsonSafe(p);
@@ -273,7 +285,11 @@ function runPrereqChecks(root) {
   //    to fail transiently) rather than raising a false alarm. Note that both
   //    states exit 0, so detection is by message content, not exit code.
   if (cliRaw !== null) {
-    const who = runCmd('catalyst whoami 2>&1', 8000);
+    // CLI 2.x rejects the 1.x output format; use status --json there.
+    const status = cliVer && cliVer[0] >= 2 ? readStatus() : null;
+    const who = status
+      ? (status.auth && status.auth.signedIn ? 'Logged as' : 'Not logged in')
+      : runCmd('catalyst whoami 2>&1', 8000);
     // Check the negative signal FIRST: "not logged in" contains the substring
     // "logged in", so a naive positive match would misread a logged-out state.
     const loggedOut = who && /(not\s+logged|please\s+log\s?in|log\s?in\s+required|no\b[^.]*\bcredential|run\s+[^.]*\blogin)/i.test(who);
@@ -294,7 +310,8 @@ function runPrereqChecks(root) {
   const { configs, hasDockerfile } = scanProject(root);
   const need = detectRequiredRuntimes(configs);
   const needsAnyRuntime = need.node > 0 || need.java > 0 || need.python > 0;
-  const cfgBins = needsAnyRuntime ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
+  // CLI 2.x rejects config:list; its runtime overrides are not read there.
+  const cfgBins = needsAnyRuntime && !(cliVer && cliVer[0] >= 2) ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
 
   // A configured bin that is an absolute path but no longer exists is worse
   // than "not configured" — the CLI will try it and fail. Bare-command values
@@ -448,7 +465,7 @@ function main() {
   }
   if (mcp.found) {
     lines.push(
-      `MCP: the catalyst-by-zoho server is configured (first/default endpoint ${mcp.url || 'unknown'}, via ${mcp.source} .mcp.json; the plugin ships one server per DC, default IN). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the account's DC may differ from this endpoint; enable the server for the account's DC via the switch-dc command. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
+      `MCP: the catalyst-by-zoho server is configured (first/default endpoint ${mcp.url || 'unknown'}, via ${mcp.source} .mcp.json; the plugin ships one server whose DC comes from the dc_domain plugin setting, default IN). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the account's DC may differ from this endpoint; change dc_domain via the switch-dc command. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
     );
   } else {
     lines.push(

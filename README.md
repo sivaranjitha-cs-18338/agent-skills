@@ -73,7 +73,7 @@ The CLI automatically detects which AI tools you have configured and installs th
    2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it
    3. Under **Connections**, set authorization to **"On Demand"**
    4. Copy your MCP server URL (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
-   5. In your project, open `.mcp.json` and replace the `<YOUR_ZOHO_MCP_URL>` placeholder with your URL
+   5. Add the URL to your tool's MCP config (the shipped `.mcp.json` already points to the regional Catalyst servers; use this only for a custom server)
 
    > For full details and verification steps, see the [Zoho MCP setup section](#zoho-mcp-setup-recommended-all-tools) below.
 
@@ -145,9 +145,9 @@ To let the AI manage Catalyst infrastructure (create tables, query data, manage 
 2. Add **"Catalyst by Zoho"** tools to the server
 3. Enable **"On Demand"** authorization (not "Authorization via Connection")
 4. Copy your MCP server URL — go to the **Connect tab** → **Server URL** field (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
-5. Add it to your tool's MCP config, or update the `<YOUR_ZOHO_MCP_URL>` placeholder in `.mcp.json`
+5. Add it to your tool's MCP config (the shipped `.mcp.json` already points to the regional Catalyst servers; use this only for a custom server)
 
-> **Note:** The plugins share one root `.mcp.json` with a server per Catalyst data center (`catalyst-in` is the default). Enable the server for your DC and disable the others, or run the `switch-dc` command. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
+> **Note:** Claude Code gets one `catalyst-by-zoho` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. Codex, Cursor and GitHub Copilot ship one `catalyst-<dc>` server per data center (`catalyst-in` is the default) because they do not expand variables in the server URL; enable the one for your DC and disable the others. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
 See `skills/catalyst-zoho-mcp/references/zoho-mcp.md` for detailed setup and verification steps.
 

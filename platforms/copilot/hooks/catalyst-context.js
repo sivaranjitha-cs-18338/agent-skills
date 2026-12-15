@@ -78,6 +78,18 @@ function parseSemver(s) {
   return m ? [+m[1], +m[2], +m[3]] : null;
 }
 
+// CLI 2.x: `catalyst status --json` returns { ok, data: { auth: { signedIn, dc }, ... } }.
+// Returns data, or null when the output is not that envelope.
+function readStatus() {
+  const raw = runCmd('catalyst status --json', 8000);
+  try {
+    const doc = JSON.parse(raw);
+    return doc && doc.ok && doc.data ? doc.data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 function gte(a, b) {
   for (let i = 0; i < 3; i++) {
     if (a[i] > b[i]) return true;
@@ -229,12 +241,12 @@ function runPrereqChecks(root) {
   }
 
   // 2. Catalyst CLI presence + version.
-  const cliRaw = runCmd('catalyst -v', 6000) || runCmd('zcatalyst -v', 6000);
+  const cliRaw = runCmd('catalyst -v', 6000);
   const cliVer = parseSemver(cliRaw);
   if (cliRaw === null) {
     // Distinguish "not installed" from "installed but the binary won't run"
     // (e.g. a corrupt install) — the fixes differ (install vs. reinstall).
-    const cliPath = runCmd('command -v catalyst', 4000) || runCmd('command -v zcatalyst', 4000);
+    const cliPath = runCmd('command -v catalyst', 4000);
     if (cliPath) {
       const where = cliPath.split('\n')[0];
       issues.push({
@@ -272,7 +284,11 @@ function runPrereqChecks(root) {
   //    to fail transiently) rather than raising a false alarm. Note that both
   //    states exit 0, so detection is by message content, not exit code.
   if (cliRaw !== null) {
-    const who = runCmd('catalyst whoami 2>&1', 8000) || runCmd('zcatalyst whoami 2>&1', 8000);
+    // CLI 2.x rejects the 1.x output format; use status --json there.
+    const status = cliVer && cliVer[0] >= 2 ? readStatus() : null;
+    const who = status
+      ? (status.auth && status.auth.signedIn ? 'Logged as' : 'Not logged in')
+      : runCmd('catalyst whoami 2>&1', 8000);
     // Check the negative signal FIRST: "not logged in" contains the substring
     // "logged in", so a naive positive match would misread a logged-out state.
     const loggedOut = who && /(not\s+logged|please\s+log\s?in|log\s?in\s+required|no\b[^.]*\bcredential|run\s+[^.]*\blogin)/i.test(who);
@@ -293,7 +309,8 @@ function runPrereqChecks(root) {
   const { configs, hasDockerfile } = scanProject(root);
   const need = detectRequiredRuntimes(configs);
   const needsAnyRuntime = need.node > 0 || need.java > 0 || need.python > 0;
-  const cfgBins = needsAnyRuntime ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
+  // CLI 2.x rejects config:list; its runtime overrides are not read there.
+  const cfgBins = needsAnyRuntime && !(cliVer && cliVer[0] >= 2) ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
 
   // A configured bin that is an absolute path but no longer exists is worse
   // than "not configured" — the CLI will try it and fail. Bare-command values
