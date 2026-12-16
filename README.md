@@ -89,6 +89,8 @@ The CLI automatically detects which AI tools you have configured and installs th
    /plugin install catalyst-by-zoho@catalyst-by-zoho
    ```
 
+   > **Moving from `catalystbyzoho/claude-plugin`?** That repository is retired and publishes the same marketplace and plugin name. Run `/plugin marketplace remove catalyst-by-zoho` first, then add this repository as above.
+
 3. Set up Zoho MCP so Claude can manage Catalyst infrastructure (create tables, cache) directly from the conversation:
    1. Go to [mcp.zoho.com](https://mcp.zoho.com) → create or open an MCP server
    2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it

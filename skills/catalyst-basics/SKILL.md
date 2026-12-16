@@ -2,7 +2,7 @@
 name: catalyst-basics
 description: "Core Catalyst project setup — directory structure, environments, CLI commands, and all Catalyst IDs (Project ID, ZAID, Table ID, Segment ID, Org ID). Trigger on 'start a Catalyst project', 'what is .catalystrc', 'where do I find my Table ID', 'difference between Development and Production', 'security review', 'secure my app', 'harden my Catalyst app', 'is my app ready to go live', 'collaborator permissions', 'MFA for collaborators', or any Catalyst ID or CLI question."
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 > **⚠️ PRE-FLIGHT CHECK:** Before creating any project files, confirm that `.catalystrc` and
@@ -64,4 +64,7 @@ Load the relevant reference file for detailed information:
 | `references/setup/claude-code.md` | Installing skills and connecting Zoho MCP in Claude Code (Claude Desktop) |
 | `references/setup/cursor.md` | Installing skills and connecting Zoho MCP in Cursor |
 | `references/setup/github-copilot.md` | Installing skills and connecting Zoho MCP in GitHub Copilot (VS Code) |
+| `references/setup/vscode.md` | VS Code + GitHub Copilot Chat verification and troubleshooting |
+| `references/setup/codex.md` | Installing the Catalyst plugin in Codex; regional MCP endpoints bundled, no URL to paste |
+| `references/preflight.md` | Workspace readiness gate — the single readiness sequence (org, project, `.catalystrc`) before working on a Catalyst project |
 

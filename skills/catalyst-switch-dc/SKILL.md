@@ -2,7 +2,7 @@
 name: catalyst-switch-dc
 description: "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex runs the bundled helper; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'."
 metadata:
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # Switch the Catalyst MCP Data Center

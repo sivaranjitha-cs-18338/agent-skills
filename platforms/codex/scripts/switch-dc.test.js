@@ -196,7 +196,7 @@ test('Codex installs the plugin with bundled regional MCP definitions', {
     const installed = JSON.parse(
       execFileSync(
         'codex',
-        ['plugin', 'add', 'catalyst-by-zoho@catalyst-by-zoho-marketplace', '--json'],
+        ['plugin', 'add', 'catalyst-by-zoho@catalyst-by-zoho', '--json'],
         {
           env,
           encoding: 'utf8',
@@ -206,7 +206,7 @@ test('Codex installs the plugin with bundled regional MCP definitions', {
       )
     );
     assert.equal(installed.name, 'catalyst-by-zoho');
-    assert.equal(installed.pluginId, 'catalyst-by-zoho@catalyst-by-zoho-marketplace');
+    assert.equal(installed.pluginId, 'catalyst-by-zoho@catalyst-by-zoho');
 
     const switchOutput = execFileSync(
       process.execPath,
