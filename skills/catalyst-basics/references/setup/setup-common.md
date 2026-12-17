@@ -32,8 +32,8 @@ Then add the URL to your IDE's MCP config — see **Step 2** in your IDE-specifi
 
 Before asking your AI assistant to write Catalyst code, ensure:
 
-- [ ] `catalyst login --dc <dc> -ni` has been run in your terminal
-- [ ] `catalyst init --org <orgId> -p <projectId> -ni` has been run in the project directory
+- [ ] `catalyst login --dc <dc> --non-interactive` has been run in your terminal
+- [ ] `catalyst init --org <orgId> -p <projectId> --non-interactive` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
 - [ ] (Optional) Zoho MCP is connected and the `ZohoMCP_*` meta-tools appear in your assistant (the `CatalystbyZoho_*` operations are invoked via `ZohoMCP_executeTool`, not shown as tools)
 
@@ -41,7 +41,7 @@ Before asking your AI assistant to write Catalyst code, ensure:
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| AI writes files without a project | `.catalystrc` or `catalyst.json` missing | Run `catalyst login --dc <dc> -ni` then `catalyst init --org <orgId> -p <projectId> -ni` |
-| Wrong project context | Multiple projects in `.catalystrc` | Run `catalyst project:use <project-name> -ni` first |
+| AI writes files without a project | `.catalystrc` or `catalyst.json` missing | Run `catalyst login --dc <dc> --non-interactive` then `catalyst init --org <orgId> -p <projectId> --non-interactive` |
+| Wrong project context | Multiple projects in `.catalystrc` | Run `catalyst project use <project-name> --non-interactive` first |
 
 Your IDE-specific setup file lists errors unique to that client.

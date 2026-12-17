@@ -118,6 +118,47 @@ if (check) {
       failed = true;
     }
   }
+  // The docs list DCs in the docs-site order (not IN first); a swapped row must fail.
+  const DOC_ORDER = ['US', 'EU', 'IN', 'AU', 'CA', 'SA', 'JP', 'UAE'];
+  const zohoMcp = fs.readFileSync(path.join(root, 'skills/catalyst-zoho-mcp/references/zoho-mcp.md'), 'utf8');
+  for (const [label, text] of [['dc-switching.md', doc], ['catalyst-switch-dc/SKILL.md', skill], ['zoho-mcp.md', zohoMcp]]) {
+    const rows = text.split('\n').map((l) => l.trim()).map((l) => /^\| (IN|US|EU|AU|CA|SA|JP|UAE) \|/.exec(l)).filter(Boolean).map((m) => m[1]);
+    if (rows.join(',') !== DOC_ORDER.join(',')) {
+      console.error(`${label} DC table rows must be ${DOC_ORDER.join(', ')} (found ${rows.join(', ') || 'none'})`);
+      failed = true;
+    }
+    for (const [dc, tld] of DCS) {
+      const row = text.split('\n').map((l) => l.trim()).find((l) => l.startsWith(`| ${dc} |`));
+      if (!row || !row.includes(`\`${url(tld)}\``)) {
+        console.error(`${label}: the ${dc} row has a missing or wrong URL`);
+        failed = true;
+      }
+    }
+  }
+  const gemini = JSON.parse(fs.readFileSync(path.join(root, 'gemini-extension.json'), 'utf8'));
+  const gUrl = gemini.mcpServers && gemini.mcpServers['catalyst-by-zoho'] && gemini.mcpServers['catalyst-by-zoho'].httpUrl;
+  if (gUrl !== url('${DC_DOMAIN}')) {
+    console.error(`gemini-extension.json httpUrl must be ${url('${DC_DOMAIN}')}`);
+    failed = true;
+  }
+  const marketplaceFiles = ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.github/plugin/marketplace.json'];
+  const pluginFiles = ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'plugin.json', 'gemini-extension.json'];
+  const source = JSON.parse(fs.readFileSync(path.join(root, 'manifest.source.json'), 'utf8'));
+  for (const f of marketplaceFiles) {
+    const m = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+    const names = [m.name, ...(m.plugins || []).map((p) => p.name)];
+    if (names.some((n) => n !== source.name)) {
+      console.error(`${f}: marketplace and plugin names must all be "${source.name}" (found ${names.join(', ')})`);
+      failed = true;
+    }
+  }
+  for (const f of pluginFiles) {
+    const m = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+    if (m.name !== source.name) {
+      console.error(`${f}: name must be "${source.name}" (found ${m.name})`);
+      failed = true;
+    }
+  }
   if (Object.keys(codexUrls).length !== DCS.length) {
     console.error('platforms/codex/scripts/switch-dc.js has a different number of DCs');
     failed = true;

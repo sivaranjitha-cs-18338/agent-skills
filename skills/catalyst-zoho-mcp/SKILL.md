@@ -3,17 +3,17 @@ name: catalyst-zoho-mcp
 description: "Catalyst Zoho MCP — manage Catalyst infrastructure (tables, buckets, cache) via CatalystbyZoho_* MCP tools using natural language. Trigger on 'Zoho MCP', 'MCP tools', 'catalyst MCP', 'CatalystbyZoho', 'create table with AI', 'MCP setup', 'MCP config', 'global MCP server', 'infrastructure as conversation', 'MCP first', 'avoid Catalyst console', or 'use MCP instead of console'."
 compatibility: "Requires an MCP-capable AI host: Claude Desktop, VS Code with GitHub Copilot, or Cursor."
 metadata:
-  version: "2.2.4"
+  version: "2.2.5"
 ---
 
 ## How It Works
 
-1. **Check if MCP is connected** — Look for `CatalystbyZoho_*` tools in your tool list.
+1. **Check if MCP is connected** — Look for the `ZohoMCP_*` meta-tools (`ZohoMCP_getSchema`, `ZohoMCP_executeTool`, `ZohoMCP_listTools`, `ZohoMCP_getFeatures`) in your tool list. `CatalystbyZoho_*` names are not tools; they are `tool_name` values passed to `ZohoMCP_executeTool`.
 
 2. **MCP NOT connected — HARD STOP.**
    Do NOT write any code, create any files, or call any SDK.
    Ask the user which setup path they prefer, then load `references/zoho-mcp.md` and follow only that path.
-   Do not proceed to step 3 until the user confirms `CatalystbyZoho_*` tools are visible in their client.
+   Do not proceed to step 3 until the user confirms the `ZohoMCP_*` meta-tools are visible in their client.
 
    > **To work with Catalyst via MCP, choose your setup path:**
    >
@@ -28,10 +28,10 @@ metadata:
 
 3. **Pre-flight sequence** — In order:
    - **Confirm DC first.** Wrong DC = empty org list. Use `/catalyst-by-zoho:switch-dc` to switch data centers if `CatalystbyZoho_List_All_Organizations` returns empty or the wrong org.
-   - Run `CatalystbyZoho_List_All_Organizations` → `CatalystbyZoho_List_All_Projects` to set project context before any other MCP tool call.
+   - Run `CatalystbyZoho_List_All_Organizations` → `CatalystbyZoho_List_All_Projects` (via `ZohoMCP_executeTool`) and confirm the org and project with the user before any other MCP tool call, even when only one exists.
 4. **Load `references/zoho-mcp.md`** — for the full tool catalog, execution flow, and common error fixes.
 5. **If the query involves DataStore** (create table, add columns, query data) — also load `references/mcp-datastore.md`.
-6. **Answer** — Call the appropriate `CatalystbyZoho_*` tool directly. Show the user what tool was called and what it returned.
+6. **Answer** — Call the appropriate `CatalystbyZoho_*` operation through `ZohoMCP_executeTool`. Show the user what tool was called and what it returned.
 
 ## Triggers
 

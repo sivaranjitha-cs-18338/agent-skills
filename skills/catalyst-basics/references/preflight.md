@@ -95,8 +95,7 @@ Resolve org/project from MCP, but **resolve is not the same as assume** (see the
 
 1. `CatalystbyZoho_List_All_Organizations` → list the orgs.
    - **0 orgs** → the connected account has no org. **STOP** and tell the user; do not proceed.
-   - **1 org** → state it and use it (a lone org is unambiguous, so this is resolution, not
-     assumption). Still surface which org you're using so the user can correct it.
+   - **1 org** → state it and ask the user to confirm it before proceeding (same rule as projects).
    - **2+ orgs** → **ask the user which org**. Never pick one yourself.
 2. `CatalystbyZoho_List_All_Projects` (with the chosen org) → list the projects.
    - **0 projects** → there is nothing to work in. **STOP and ask the user** to name the project to
@@ -107,7 +106,7 @@ Resolve org/project from MCP, but **resolve is not the same as assume** (see the
      confirm it's the one to work in before proceeding.
    - **2+ projects** → **ask the user which project.** Never pick one yourself.
 3. Only after the org and project are resolved **and confirmed with the user** may you run
-   `catalyst init --org <orgId> -p <projectId> -ni` (get the IDs from the confirmed MCP result,
+   `catalyst init --org <orgId> -p <projectId> --non-interactive` (get the IDs from the confirmed MCP result,
    never hand-authored) and begin work.
 
 > The bar is deliberately higher here than in the `.catalystrc`-present branch: with `.catalystrc`
@@ -167,7 +166,7 @@ and they hand off cleanly:
 ## Why there is no separate AI-managed cache
 
 `.catalystrc` **is** the cache of org/project context, and it is owned by the CLI: it is written by
-`catalyst init … -ni` and refreshed by `catalyst init --force -ni`, `catalyst project:use … -ni`, and org/env
+`catalyst init … -ni` and refreshed by `catalyst init --force -ni`, `catalyst project use … --non-interactive`, and org/env
 switches. Because the CLI regenerates it, there is nothing for the AI to invalidate — and no risk of
 a stale hand-maintained copy drifting after an org switch, project deletion, credential change, or DC
 change. Step 1's `Get_Project_By_Id` reconciliation is the per-session freshness check: if

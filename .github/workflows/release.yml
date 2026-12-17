@@ -34,7 +34,7 @@ jobs:
         run: |
           zip -r catalyst-agent-skills.zip . \
             --exclude ".git/*" \
-            --exclude ".github/*" \
+            --exclude ".github/workflows/*" \
             --exclude "*.DS_Store"
           cd skills && zip -r ../catalyst-skills-only.zip . --exclude "*.DS_Store" && cd .. && zip catalyst-skills-only.zip README.md
 
@@ -51,7 +51,7 @@ jobs:
 
             | Artifact | Contents |
             |----------|----------|
-            | `catalyst-agent-skills.zip` | Full repository (excludes `.git`, `.github`) |
+            | `catalyst-agent-skills.zip` | Full repository (excludes `.git` and `.github/workflows`; includes the marketplace files in `.claude-plugin`, `.agents/plugins` and `.github/plugin`) |
             | `catalyst-skills-only.zip` | Skill folders + `README.md` at root (no `skills/` wrapper) |
           files: |
             catalyst-agent-skills.zip

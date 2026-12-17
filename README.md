@@ -117,9 +117,27 @@ ln -s /path/to/catalyst-skills/skills ~/.cursor/rules/catalyst-by-zoho
 
 **Or via the plugin manifest:** The `.cursor-plugin/plugin.json` in this repo points Cursor
 to the `skills/` directory automatically if Cursor supports plugin manifests in your version.
-Alternatively, copy the `.cursor-plugin/` and `skills/` folders into your project root.
+Alternatively, copy the `.cursor-plugin/`, `platforms/cursor/` and `skills/` folders (and the root `.mcp.json` equivalent under `platforms/cursor/`) into your project root.
+
+### Option 4b: Codex
+
+```bash
+codex plugin marketplace add catalystbyzoho/agent-skills
+codex plugin add catalyst-by-zoho@catalyst-by-zoho
+```
+
+Restart Codex afterwards. IN is the default data center; to change it, ask Codex to "Switch Catalyst MCP to `<DC>`".
 
 ### Option 5: GitHub Copilot
+
+**Plugin install (Copilot CLI):**
+```bash
+copilot plugin marketplace add catalystbyzoho/agent-skills
+copilot plugin install catalyst-by-zoho@catalyst-by-zoho
+```
+Copilot enables every bundled regional server; disable the ones you don't use with `copilot mcp disable catalyst-<dc>` (keep `catalyst-in` for the default).
+
+**Or, skills only (manual):**
 
 1. Clone the repo:
    ```bash

@@ -70,7 +70,7 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 Restart your AI client. It will open a browser window and prompt you to log in to your Zoho account and grant access. This happens once — the token is stored automatically by the client.
 
 **Step 4 — Verify:**
-Look for `CatalystbyZoho_*` tools in your client's tool list. Done.
+Look for the `ZohoMCP_*` meta-tools in your client's tool list. The `CatalystbyZoho_*` operations are called through `ZohoMCP_executeTool`. Done.
 
 
 ## How to Call Tools Correctly

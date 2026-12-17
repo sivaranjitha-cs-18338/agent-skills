@@ -38,9 +38,10 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execSync } = require('child_process');
-const { DC_URLS, readDcPolicies } = require('../scripts/switch-dc');
+const { effectiveState } = require('../scripts/dc-policy');
 
 // Prerequisite thresholds — bump here when Catalyst raises its minimums.
+const MIN_NODE_CLI2 = [24, 15, 0]; // Node needed by Catalyst CLI 2.x
 const MIN_CLI = [1, 27, 0];    // non-interactive (-ni) mode support
 const MIN_NODE_MAJOR = 20;     // required to run the Catalyst CLI
 
@@ -59,18 +60,30 @@ function readJsonSafe(p) {
 // Run a shell command and return trimmed output, or null if it is not found /
 // fails. Tools that print to stderr (java, some pythons) should redirect with
 // `2>&1` in the command string. Always timeout-bounded so nothing hangs startup.
+// Codex kills this hook at 15 s (hooks.json). Probes share one budget so the
+// hook always finishes and prints the safety lines; optional checks are skipped.
+const STARTED_AT = Date.now();
+const BUDGET_MS = 11000;
+function timeLeft() {
+  return BUDGET_MS - (Date.now() - STARTED_AT);
+}
+
 function runCmd(cmd, timeoutMs) {
+  const left = timeLeft();
+  if (left <= 0) return null;
   try {
     const out = execSync(cmd, {
-      timeout: timeoutMs,
+      timeout: Math.min(timeoutMs, left),
       stdio: ['ignore', 'pipe', 'pipe'],
       encoding: 'utf8',
       windowsHide: true,
     });
     return (out || '').trim();
   } catch (e) {
-    // Some tools exit non-zero yet still print a usable version string.
+    // Some tools exit non-zero yet still print a usable version string, but a
+    // shell's own "not found" (exit 127, or 9009 on Windows) is not a result.
     const out = e && e.stdout ? e.stdout.toString().trim() : '';
+    if (e && (e.status === 127 || e.status === 9009)) return null;
     return out || null;
   }
 }
@@ -80,16 +93,44 @@ function parseSemver(s) {
   return m ? [+m[1], +m[2], +m[3]] : null;
 }
 
-// CLI 2.x: `catalyst status --json` returns { ok, data: { auth: { signedIn, dc }, ... } }.
-// Returns data, or null when the output is not that envelope.
+// CLI 2.x: `catalyst status --json` returns { version: 1, ok: true, data: { auth: { signedIn }, project, ... } }.
+// Returns data only for that exact envelope; anything else (ok:false, bad JSON,
+// timeout, missing or non-boolean auth.signedIn) is "unknown" (null).
+let statusCache;
 function readStatus() {
+  if (statusCache !== undefined) return statusCache;
+  statusCache = null;
   const raw = runCmd('catalyst status --json', 8000);
   try {
     const doc = JSON.parse(raw);
-    return doc && doc.ok && doc.data ? doc.data : null;
+    const data = doc && doc.version === 1 && doc.ok === true ? doc.data : null;
+    if (data && data.auth && typeof data.auth.signedIn === 'boolean') statusCache = data;
   } catch (_) {
-    return null;
+    // unknown
   }
+  return statusCache;
+}
+
+// Compare what the CLI reports as the active project/environment with the
+// .catalystrc selection, and say so when they disagree or the selection was assumed.
+function statusProjectNotes(status, rcSel, selectionNote) {
+  const notes = [];
+  if (selectionNote) {
+    notes.push(`Note: ${selectionNote}. Confirm the active project and environment with the user before any operation.`);
+  }
+  const p = status && status.project;
+  if (!p) return notes;
+  const sameProject = !p.id || !rcSel.projectId || p.id === rcSel.projectId;
+  const sameEnv = !p.environment || !rcSel.envName || p.environment.toLowerCase() === rcSel.envName.toLowerCase();
+  if (!sameProject || !sameEnv) {
+    notes.push(
+      `WARNING: the Catalyst CLI reports project ${p.name || ''} (${p.id || 'unknown'}) in environment ${p.environment || 'unknown'}, which differs from the .catalystrc selection shown above. Treat the CLI's values as authoritative and confirm with the user before any operation.`
+    );
+  }
+  if (p.environment && /prod|live/i.test(p.environment) && !rcSel.isProduction) {
+    notes.push('PRODUCTION: the CLI reports the active environment is production. Confirm every write, delete or schema change with the user.');
+  }
+  return notes;
 }
 
 function gte(a, b) {
@@ -108,6 +149,19 @@ function gte(a, b) {
 // connectivity or authentication, which only the model's tool list can confirm.
 // MCP can also be configured in global/user settings the hook cannot read, so a
 // negative result is informational, not authoritative.
+// Only recognised Catalyst regional hosts are reported, as DC labels. Anything
+// else (a personal server URL can carry a token, user info or query) is never echoed.
+function dcLabelFromUrl(url) {
+  try {
+    const host = new URL(String(url || '')).hostname.toLowerCase();
+    const m = /^(?:zcatalyst|catalyst)\.zohomcp\.(com\.au|com|eu|in|ca|sa|jp|ae)$/.exec(host);
+    if (!m) return 'custom or unrecognised';
+    return { com: 'US', eu: 'EU', in: 'IN', 'com.au': 'AU', ca: 'CA', sa: 'SA', jp: 'JP', ae: 'UAE' }[m[1]];
+  } catch (_) {
+    return 'custom or unrecognised';
+  }
+}
+
 function findCatalystMcp(projectRoot) {
   const seen = new Set();
   const candidates = [];
@@ -120,7 +174,9 @@ function findCatalystMcp(projectRoot) {
   };
   add(projectRoot, 'project');
   add(process.cwd(), 'cwd');
-  add(process.env.PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT, 'plugin');
+  const codexRoot = process.env.PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT;
+  add(codexRoot && path.join(codexRoot, 'platforms', 'codex'), 'plugin');
+  add(codexRoot, 'plugin');
 
   for (const { p, label } of candidates) {
     const cfg = readJsonSafe(p);
@@ -128,7 +184,7 @@ function findCatalystMcp(projectRoot) {
     if (!servers || typeof servers !== 'object') continue;
     const definitions = Object.entries(servers)
       .filter(([key, value]) => /catalyst/i.test(key) && value && typeof value === 'object')
-      .map(([key, value]) => ({ key, url: value.url || '', enabled: value.enabled }));
+      .map(([key, value]) => ({ key, dc: dcLabelFromUrl(value.url), enabled: value.enabled }));
     if (definitions.length > 0) {
       return { found: true, source: label, definitions };
     }
@@ -146,32 +202,14 @@ function findCodexDcSelection() {
   try {
     text = fs.readFileSync(configPath, 'utf8');
   } catch (e) {
-    return { state: 'missing', configPath, policies: [], enabled: [] };
+    // No config.toml: the bundled default (IN) applies.
   }
-
-  const policies = readDcPolicies(text).filter((policy) =>
-    policy.pluginId.startsWith('catalyst-by-zoho@')
-  );
-  const enabled = policies.filter((policy) => policy.enabled === true);
-  const pluginIds = [...new Set(policies.map((policy) => policy.pluginId))];
-
-  if (enabled.length === 1 && pluginIds.length === 1) {
-    const selected = enabled[0];
-    return {
-      state: 'valid',
-      configPath,
-      policies,
-      enabled,
-      pluginId: selected.pluginId,
-      dc: selected.dc,
-      server: selected.server,
-      url: DC_URLS[selected.dc],
-    };
+  try {
+    return { configPath, ...effectiveState(text) };
+  } catch (e) {
+    // Unparseable config: do not guess.
+    return { state: 'ambiguous', configPath, enabled: [], pluginIds: [], error: 'config.toml could not be parsed' };
   }
-  if (enabled.length === 0) {
-    return { state: 'missing', configPath, policies, enabled, pluginIds };
-  }
-  return { state: 'ambiguous', configPath, policies, enabled, pluginIds };
 }
 
 // ---------------------------------------------------------------------------
@@ -248,10 +286,11 @@ function detectRequiredRuntimes(configs) {
 function parseConfigBins(out) {
   const map = {};
   if (!out) return map;
-  const re = /\b(node\d+|java\d+|python3_\d+)\.bin=([^\s]*)/g;
+  const re = /\b(node\d+|java\d+|python3_\d+)\.bin=([^\r\n]*)/g;
   let m;
   while ((m = re.exec(out))) {
-    if (m[2]) map[m[1]] = m[2]; // keep only non-empty (configured) entries
+    const value = m[2].trim(); // a path may contain spaces (C:\Program Files\...)
+    if (value) map[m[1]] = value; // keep only non-empty (configured) entries
   }
   return map;
 }
@@ -263,10 +302,26 @@ function parseConfigBins(out) {
 
 function runPrereqChecks(root) {
   const issues = [];
+  let skipped = false;
+  // True once the shared time budget is spent; the remaining checks are skipped
+  // and the user is told, instead of reporting false "not found" blockers.
+  const outOfTime = () => {
+    if (timeLeft() > 0) return false;
+    if (!skipped) {
+      skipped = true;
+      issues.push({
+        level: 'warn',
+        user: 'Some prerequisite checks were skipped because they took too long. Run them manually if a Catalyst command fails.',
+        codex: 'The session-start prerequisite checks ran out of time and some were skipped. Do not assume the toolchain is healthy; verify before relying on it.',
+      });
+    }
+    return true;
+  };
 
   // 1. Node.js version (needed to run the CLI). Check the PATH node the CLI
   //    would use, not this hook's runtime.
   const nodeRaw = runCmd('node -v', 6000);
+  if (outOfTime()) return { issues };
   const nodeMajor = nodeRaw ? parseInt(nodeRaw.replace(/^v/, '').split('.')[0], 10) : null;
   if (nodeRaw === null) {
     issues.push({
@@ -285,11 +340,12 @@ function runPrereqChecks(root) {
   // 2. Catalyst CLI presence + version.
   // The zcatalyst-cli package ships exactly one binary: `catalyst`.
   const cliRaw = runCmd('catalyst -v', 6000);
+  if (outOfTime()) return { issues };
   const cliVer = parseSemver(cliRaw);
   if (cliRaw === null) {
     // Distinguish "not installed" from "installed but the binary won't run"
     // (e.g. a corrupt install) — the fixes differ (install vs. reinstall).
-    const cliPath = runCmd('command -v catalyst', 4000);
+    const cliPath = runCmd(process.platform === 'win32' ? 'where catalyst' : 'command -v catalyst', 4000);
     if (cliPath) {
       const where = cliPath.split('\n')[0];
       issues.push({
@@ -317,6 +373,14 @@ function runPrereqChecks(root) {
       codex: `Catalyst CLI is v${cliVer.join('.')}, below v${MIN_CLI.join('.')}. Non-interactive (-ni) commands (init, functions:add, etc.) are unavailable — either guide the user to upgrade, or fall back to the documented interactive flow. Do not emit -ni commands as if they will work.`,
     });
   }
+  const nodeVer = parseSemver(nodeRaw);
+  if (cliVer && cliVer[0] >= 2 && nodeVer && !gte(nodeVer, MIN_NODE_CLI2)) {
+    issues.push({
+      level: 'blocker',
+      user: `Node.js ${nodeVer.join('.')} detected — Catalyst CLI 2.x requires Node ${MIN_NODE_CLI2.join('.')} or later.`,
+      codex: `Node.js ${nodeVer.join('.')} is below the Catalyst CLI 2.x minimum (${MIN_NODE_CLI2.join('.')}). CLI commands will fail; guide the user to upgrade Node first.`,
+    });
+  }
 
   // 3. CLI authentication. Only meaningful when the CLI actually responded
   //    above. `catalyst whoami` reports the session (both states exit 0):
@@ -329,9 +393,14 @@ function runPrereqChecks(root) {
   if (cliRaw !== null) {
     // CLI 2.x rejects the 1.x output format; use status --json there.
     const status = cliVer && cliVer[0] >= 2 ? readStatus() : null;
-    const who = status
-      ? (status.auth && status.auth.signedIn ? 'Logged as' : 'Not logged in')
-      : runCmd('catalyst whoami 2>&1', 8000);
+    // 2.x: only a strict status envelope counts; otherwise unknown (no claim).
+    // 1.x: whoami. Unparsable version: no claim.
+    let who = null;
+    if (cliVer && cliVer[0] >= 2) {
+      if (status) who = status.auth.signedIn ? 'Logged as' : 'Not logged in';
+    } else if (cliVer) {
+      who = runCmd('catalyst whoami 2>&1', 8000);
+    }
     // Check the negative signal FIRST: "not logged in" contains the substring
     // "logged in", so a naive positive match would misread a logged-out state.
     const loggedOut = who && /(not\s+logged|please\s+log\s?in|log\s?in\s+required|no\b[^.]*\bcredential|run\s+[^.]*\blogin)/i.test(who);
@@ -342,6 +411,7 @@ function runPrereqChecks(root) {
         codex: 'The Catalyst CLI is not authenticated (`catalyst whoami` reports no active session). CLI cloud operations (init, deploy, functions:add, pull) will fail. Guide the user to run `catalyst login` before attempting them; do not emit those commands expecting success.',
       });
     }
+    if (outOfTime()) return { issues };
     // Logged in (e.g. "Logged as: <email>") -> silent; ambiguous/flaky -> no claim.
   }
 
@@ -353,12 +423,12 @@ function runPrereqChecks(root) {
   const need = detectRequiredRuntimes(configs);
   const needsAnyRuntime = need.node > 0 || need.java > 0 || need.python > 0;
   // CLI 2.x rejects config:list; its runtime overrides are not read there.
-  const cfgBins = needsAnyRuntime && !(cliVer && cliVer[0] >= 2) ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
+  const cfgBins = needsAnyRuntime && cliVer && cliVer[0] === 1 ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
 
   // A configured bin that is an absolute path but no longer exists is worse
   // than "not configured" — the CLI will try it and fail. Bare-command values
   // (e.g. "python3.9") are left to the CLI to resolve.
-  const configuredButMissing = (val) => val && val.startsWith('/') && !fs.existsSync(val);
+  const configuredButMissing = (val) => val && (path.isAbsolute(val) || /^[A-Za-z]:[\\/]/.test(val)) && !fs.existsSync(val);
 
   // Node runtime for functions/appsail (distinct from the CLI's Node above).
   if (need.node > 0) {
@@ -388,7 +458,7 @@ function runPrereqChecks(root) {
         user: `A component declares java${need.java}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: catalyst config:set ${key}.bin=<path>`,
         codex: `java${need.java} is mapped via CLI config '${key}.bin' to a missing path (${cfg}); serve/execute for that component will fail until corrected.`,
       });
-    } else if (!cfg && runCmd('java -version 2>&1', 6000) === null) {
+    } else if (!cfg && runCmd('java -version 2>&1', 6000) === null && timeLeft() > 0) {
       issues.push({
         level: 'warn',
         user: `A component declares java${need.java} but 'java' is not on PATH and no '${key}.bin' override is set. Install a JDK, or run: catalyst config:set ${key}.bin=<path>`,
@@ -408,7 +478,7 @@ function runPrereqChecks(root) {
         user: `A component declares ${pyLabel}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: catalyst config:set ${key}.bin=<path>`,
         codex: `${pyLabel} is mapped via CLI config '${key}.bin' to a missing path (${cfg}); serve/execute for that component will fail until corrected.`,
       });
-    } else if (!cfg && runCmd('python3 --version 2>&1', 6000) === null && runCmd('python --version 2>&1', 6000) === null) {
+    } else if (!cfg && runCmd('python3 --version 2>&1', 6000) === null && runCmd('python --version 2>&1', 6000) === null && timeLeft() > 0) {
       issues.push({
         level: 'warn',
         user: `A component declares ${pyLabel} but no 'python3' is on PATH and no '${key}.bin' override is set. Install Python, or run: catalyst config:set ${key}.bin=<path>`,
@@ -422,7 +492,7 @@ function runPrereqChecks(root) {
   // stall session startup.
   if (hasDockerfile) {
     const dockerRaw = runCmd('docker info --format "{{.ServerVersion}}" 2>&1', 5000);
-    if (dockerRaw === null || /error|cannot connect|refused/i.test(dockerRaw)) {
+    if (timeLeft() > 0 && (dockerRaw === null || /error|cannot connect|refused/i.test(dockerRaw))) {
       issues.push({
         level: 'warn',
         user: 'A custom (Docker) runtime is present but Docker is not running/accessible — start Docker Desktop or the daemon before building/deploying it.',
@@ -472,15 +542,26 @@ function main() {
 
   const projectRoot = path.dirname(rcPath);
 
-  const projects = Array.isArray(rc.projects) ? rc.projects : [];
+  const projects = (Array.isArray(rc.projects) ? rc.projects : []).filter((p) => p && typeof p === 'object');
   if (projects.length === 0) return;
 
-  const activeProjectIdx = rc.actives && rc.actives.project;
-  const project = projects.find((p) => p.idx === activeProjectIdx) || projects[0];
+  // Active index first, then the rc default, then the first entry; say when assumed.
+  const selectionNotes = [];
+  let project = projects.find((p) => p.idx === (rc.actives && rc.actives.project));
+  if (!project) {
+    project = projects.find((p) => p.idx === (rc.defaults && rc.defaults.project));
+    selectionNotes.push(project ? 'no valid active project in .catalystrc, the default project was used' : 'no valid active or default project in .catalystrc, the first listed project was used');
+    project = project || projects[0];
+  }
 
-  const envs = Array.isArray(project.env) ? project.env : [];
-  const activeEnvIdx = rc.actives && rc.actives.env;
-  const env = envs.find((e) => e.idx === activeEnvIdx) || envs[0] || {};
+  const envs = (Array.isArray(project.env) ? project.env : []).filter((e) => e && typeof e === 'object');
+  let env = envs.find((e) => e.idx === (rc.actives && rc.actives.env));
+  if (!env) {
+    env = envs.find((e) => e.idx === (rc.defaults && rc.defaults.env));
+    selectionNotes.push(env ? 'no valid active environment in .catalystrc, the default environment was used' : 'no valid active or default environment in .catalystrc, the first listed environment was used');
+    env = env || envs[0] || {};
+  }
+  const selectionNote = selectionNotes.join('; ');
 
   const projectId = project.id || '';
   const projectName = project.name || '';
@@ -525,9 +606,9 @@ function main() {
     mcp = { found: false };
   }
   if (mcp.found) {
-    const endpoints = mcp.definitions.map((definition) => definition.url).filter(Boolean);
+    const dcs = [...new Set(mcp.definitions.map((definition) => definition.dc))];
     lines.push(
-      `MCP: ${mcp.definitions.length} Catalyst regional server definition(s) were found via ${mcp.source} .mcp.json${endpoints.length ? ` (${endpoints.join(', ')})` : ''}. Definitions are not proof of enablement, connectivity, or authentication. Effective regional enablement is read from Codex plugin policy in ~/.codex/config.toml. Before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools.`
+      `MCP: ${mcp.definitions.length} Catalyst regional server definition(s) were found via ${mcp.source} .mcp.json (data centers: ${dcs.join(', ')}). Definitions are not proof of enablement, connectivity, or authentication. Effective regional enablement is read from Codex plugin policy in ~/.codex/config.toml. Before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools.`
     );
   } else {
     lines.push(
@@ -565,6 +646,9 @@ function main() {
     });
   }
 
+  const statusNotes = statusProjectNotes(statusCache, { projectId, envName, isProduction }, selectionNote);
+  lines.push(...statusNotes);
+
   const blockers = issues.filter((i) => i.level === 'blocker');
   const warns = issues.filter((i) => i.level === 'warn');
 
@@ -584,6 +668,7 @@ function main() {
     : `⚠️  Catalyst workspace active — environment: ${envName || 'Development'}${domain ? ` (${domain})` : ''}${dcLabel}. MCP operations run on live cloud resources; deletions are permanent and may incur billing.`;
 
   let systemMessage = banner;
+  if (statusNotes.length > 0) systemMessage += '\n' + statusNotes.join('\n');
   if (issues.length > 0) {
     const parts = ['', 'Catalyst prerequisite check:'];
     for (const i of blockers) parts.push(`  ✗ ${i.user}`);
@@ -614,5 +699,6 @@ if (require.main === module) {
 module.exports = {
   findCatalystMcp,
   findCodexDcSelection,
+  parseConfigBins,
   main,
 };

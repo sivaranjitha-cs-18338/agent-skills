@@ -71,13 +71,13 @@
         "name": "catalyst-basics",
         "description": "Core Catalyst project setup — directory structure, environments, CLI commands, and all Catalyst IDs (Project ID, ZAID, Table ID, Segment ID, Org ID). Trigger on 'start a Catalyst project', 'what is .catalystrc', 'where do I find my Table ID', 'difference between Development and Production', 'security review', 'secure my app', 'harden my Catalyst app', 'is my app ready to go live', 'collaborator permissions', 'MFA for collaborators', or any Catalyst ID or CLI question.",
         "metadata": {
-          "version": "2.1.1"
+          "version": "2.1.2"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-basics/SKILL.md",
-          "digest": "sha256:b07aafb13e781f2ccbfeeca6056c52ddf165f334f609d2317a79016a52849fc5",
+          "digest": "sha256:05d5e4a5312b6468acf8faf23009af1e7d1b9a2fd9f1ccbc041abec6c9937c1b",
           "size": 7027
         },
         {
@@ -87,8 +87,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/cli.md",
-          "digest": "sha256:709ec7a9213a2fc0d15d60956080bc659a580b88854fcc3d57b75da820803ba1",
-          "size": 28956
+          "digest": "sha256:9909a53c544e9e1a649f0853072f1e24e67d9f66d9d5715df64e8647afab80d4",
+          "size": 29395
         },
         {
           "uri": "skill://catalyst-basics/references/console-ui-guide.md",
@@ -97,8 +97,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/preflight.md",
-          "digest": "sha256:7565a21311b7ec51b55ce68dae537cbfef3e1fc0d0564bae9e46a21b30c6dec6",
-          "size": 11279
+          "digest": "sha256:3be369ac9080c35da29a1c6235136b6ca49dee5463c6d0b830a9b367ee7ece37",
+          "size": 11232
         },
         {
           "uri": "skill://catalyst-basics/references/project-basics.md",
@@ -122,8 +122,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/codex.md",
-          "digest": "sha256:6d7769471fcac7b6cf895b286e0fe6a7781fbdda9767e2972dcb20ccab170c00",
-          "size": 2440
+          "digest": "sha256:242b711933589badb6e4ed5c270ec614b3dc8eef78b01fd9f9c98a9f25b4fad5",
+          "size": 2569
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
@@ -137,8 +137,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/setup-common.md",
-          "digest": "sha256:6d07e64efae293a283054a5b5c0bc58668eab97fefe979ec5717776d894a215e",
-          "size": 2265
+          "digest": "sha256:a826ee1ab046784370596c2beb66b54a869f752548c5247a660697c78c528486",
+          "size": 2335
         },
         {
           "uri": "skill://catalyst-basics/references/setup/vscode.md",
@@ -567,14 +567,14 @@
         "description": "Catalyst Zoho MCP — manage Catalyst infrastructure (tables, buckets, cache) via CatalystbyZoho_* MCP tools using natural language. Trigger on 'Zoho MCP', 'MCP tools', 'catalyst MCP', 'CatalystbyZoho', 'create table with AI', 'MCP setup', 'MCP config', 'global MCP server', 'infrastructure as conversation', 'MCP first', 'avoid Catalyst console', or 'use MCP instead of console'.",
         "compatibility": "Requires an MCP-capable AI host: Claude Desktop, VS Code with GitHub Copilot, or Cursor.",
         "metadata": {
-          "version": "2.2.4"
+          "version": "2.2.5"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-zoho-mcp/SKILL.md",
-          "digest": "sha256:377c71b7fe86888e04796ad43ea4af3c9b94d8d70794e7b73429a9a96babc365",
-          "size": 3351
+          "digest": "sha256:774a589d96723b4b1b790dc0e8bacff1d5cc5d21b009bbb8ee0e3acc5173d194",
+          "size": 3649
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
@@ -588,8 +588,8 @@
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/zoho-mcp.md",
-          "digest": "sha256:f9ace13275c7e43b76292215b53463457d29ead1ca3475bc7aa5165891a0201c",
-          "size": 13173
+          "digest": "sha256:11b765b3ea01d0fdf8907c0de47b7cc58083af97ee423f7f23f7b9d6d57b6d25",
+          "size": 13251
         }
       ]
     }

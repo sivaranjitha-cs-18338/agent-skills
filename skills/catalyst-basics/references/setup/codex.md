@@ -12,7 +12,7 @@ Codex loads these skills from the installed Catalyst by Zoho plugin. To verify:
 
 ## MCP Setup — Select a Data Center
 
-Catalyst MCP is region-specific for compliance. The plugin bundles disabled definitions for `US`, `EU`, `IN`, `AU`, `CA`, `SA`, `JP`, and `UAE`; it never guesses which region to use.
+Catalyst MCP is region-specific for compliance. The plugin bundles definitions for `US`, `EU`, `IN`, `AU`, `CA`, `SA`, `JP`, and `UAE`. `IN` is enabled by default and the others start disabled, so a fresh install connects to `IN` only. If your account is in another data center, switch to it.
 
 1. Ask Codex: **"Switch Catalyst MCP to `<DC>`."**
 2. Codex loads `catalyst-switch-dc`, shows the exact regional endpoint, and updates only the plugin policy in `~/.codex/config.toml`.
@@ -31,7 +31,7 @@ See `setup-common.md` for errors common to all clients. Codex-specific:
 | Error | Cause | Fix |
 |-------|-------|-----|
 | Catalyst skills not appearing | Plugin not installed or the task was opened before installation | Install or update the Catalyst by Zoho plugin, then open a new Codex task |
-| No Catalyst MCP DC selected | Every bundled regional server is disabled | Ask Codex to switch Catalyst MCP to the explicit account DC, then restart |
+| No Catalyst MCP DC selected | Every regional server was disabled in `~/.codex/config.toml` | Ask Codex to switch Catalyst MCP to the explicit account DC, then restart |
 | Multiple Catalyst MCP DCs enabled | Conflicting plugin policy | Run `catalyst-switch-dc` again; it disables every region except the selected one |
 | Duplicate `ZohoMCP_*` tool sets after upgrading | The former app-backed connection is still connected | Disconnect the legacy Catalyst app/connector in Codex settings, then restart |
 | MCP tools not appearing | Codex was not restarted or regional OAuth is incomplete | Restart Codex, complete browser authorization, then verify the `ZohoMCP_*` tools |

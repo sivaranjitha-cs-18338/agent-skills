@@ -10,9 +10,11 @@ const { execFileSync } = require('node:child_process');
 const {
   DC_URLS,
   atomicWriteWithBackup,
+  effectiveState,
   readDcPolicies,
+  updateConfig,
   updateDcPolicy,
-} = require('./switch-dc');
+} = require('./dc-policy');
 const { findCodexDcSelection } = require('../hooks/catalyst-context');
 
 const PLUGIN_ID = 'catalyst-by-zoho@test-marketplace';
@@ -120,7 +122,7 @@ test('rejects duplicate regional policy tables', () => {
 
   assert.throws(
     () => updateDcPolicy(duplicate, PLUGIN_ID, 'US'),
-    /Duplicate Codex policy table/
+    /not valid TOML/
   );
 });
 
@@ -239,4 +241,112 @@ test('Codex installs the plugin with bundled regional MCP definitions', {
   } finally {
     fs.rmSync(codexHome, { recursive: true, force: true });
   }
+});
+
+test('fresh install with no config uses the bundled default (IN)', () => {
+  const state = effectiveState('');
+  assert.equal(state.state, 'valid');
+  assert.equal(state.dc, 'IN');
+});
+
+test('partial policy keeps the bundled default for unlisted servers', () => {
+  const partial = [`[plugins."${PLUGIN_ID}".mcp_servers.catalyst-eu]`, 'enabled = true', ''].join('\n');
+  const state = effectiveState(partial);
+  assert.equal(state.state, 'ambiguous');
+  assert.deepEqual(state.enabled.map((e) => e.dc).sort(), ['EU', 'IN']);
+});
+
+test('full policy selecting one DC is valid', () => {
+  const state = effectiveState(updateDcPolicy('', PLUGIN_ID, 'EU'));
+  assert.equal(state.state, 'valid');
+  assert.equal(state.dc, 'EU');
+});
+
+test('edits single-quoted tables and quoted enabled keys', () => {
+  const original = [
+    "[plugins.'" + PLUGIN_ID + "'.mcp_servers.'catalyst-us']",
+    '"enabled" = true # keep',
+    '',
+  ].join('\n');
+  const updated = updateDcPolicy(original, PLUGIN_ID, 'JP');
+  assert.deepEqual(
+    readDcPolicies(updated).filter((p) => p.enabled).map((p) => p.dc),
+    ['JP']
+  );
+  assert.equal(readDcPolicies(updated).length, 8);
+});
+
+test('refuses to edit invalid TOML', () => {
+  assert.throws(() => updateDcPolicy('model = ', PLUGIN_ID, 'IN'), /not valid TOML/);
+});
+
+test('refuses to overwrite a config that changed while it was being updated', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalyst-dc-race-'));
+  const configPath = path.join(dir, 'config.toml');
+  try {
+    fs.writeFileSync(configPath, 'model = "before"\n');
+    assert.throws(
+      () =>
+        updateConfig(configPath, (text) => {
+          fs.writeFileSync(configPath, 'model = "edited elsewhere"\n');
+          return `${text}# managed\n`;
+        }),
+      /changed while it was being updated/
+    );
+    assert.equal(fs.readFileSync(configPath, 'utf8'), 'model = "edited elsewhere"\n');
+    assert.equal(fs.existsSync(`${configPath}.catalyst-dc.lock`), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--dry-run prints only the Catalyst policy, not other settings', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalyst-dc-dry-'));
+  const configPath = path.join(dir, 'config.toml');
+  try {
+    fs.writeFileSync(configPath, 'api_key = "super-secret"\n');
+    const out = execFileSync(
+      process.execPath,
+      [path.join(__dirname, 'switch-dc.js'), 'EU', '--plugin-id', PLUGIN_ID, '--config', configPath, '--dry-run'],
+      { encoding: 'utf8' }
+    );
+    assert.doesNotMatch(out, /super-secret/);
+    assert.match(out, /catalyst-eu: enabled = true/);
+    assert.equal(fs.readFileSync(configPath, 'utf8'), 'api_key = "super-secret"\n');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('refuses a switch that leaves another installation on a different DC', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalyst-dc-multi-'));
+  const configPath = path.join(dir, 'config.toml');
+  const original = [
+    '[plugins."catalyst-by-zoho@a"]',
+    'enabled = true',
+    '[plugins."catalyst-by-zoho@b"]',
+    'enabled = true',
+    '',
+  ].join('\n');
+  try {
+    fs.writeFileSync(configPath, original);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [path.join(__dirname, 'switch-dc.js'), 'EU', '--plugin-id', 'catalyst-by-zoho@a', '--config', configPath],
+          { encoding: 'utf8', stdio: 'pipe' }
+        ),
+      /more than one Catalyst data center/
+    );
+    assert.equal(fs.readFileSync(configPath, 'utf8'), original);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('config:list parsing keeps paths that contain spaces', () => {
+  const { parseConfigBins } = require('../hooks/catalyst-context');
+  const bins = parseConfigBins('node20.bin=C:\\Program Files\\nodejs\\node.exe\njava17.bin=\n');
+  assert.deepEqual(bins, { node20: 'C:\\Program Files\\nodejs\\node.exe' });
 });

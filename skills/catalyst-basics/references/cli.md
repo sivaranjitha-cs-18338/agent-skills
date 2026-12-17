@@ -131,6 +131,8 @@ catalyst project:reset
 
 ### CLI Version Pre-flight
 
+> **CLI 2.x syntax:** CLI 2.x (needs Node 24.15.0 or later) rejects `-ni` and colon commands. Use `--non-interactive` and space-separated commands, for example `catalyst functions add` instead of `catalyst functions:add`, `catalyst project use` instead of `catalyst project:use`, and `catalyst config list` instead of `catalyst config:list`. The examples below use the 1.x form. Run `catalyst --version` first and translate them for 2.x.
+
 All `-ni` (non-interactive) flags require CLI **v1.27.0 or later**. Verify before using any `-ni` command:
 
 ```bash

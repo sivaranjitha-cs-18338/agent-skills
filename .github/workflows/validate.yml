@@ -30,4 +30,4 @@ jobs:
           for f in $(git ls-files '*.json'); do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done
 
       - name: Codex switch-dc tests
-        run: node --test platforms/codex/scripts/
+        run: node --test platforms/codex/scripts/switch-dc.test.js
