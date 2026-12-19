@@ -2,7 +2,7 @@
 name: catalyst-basics
 description: "Core Catalyst project setup — directory structure, environments, CLI commands, and all Catalyst IDs (Project ID, ZAID, Table ID, Segment ID, Org ID). Trigger on 'start a Catalyst project', 'what is .catalystrc', 'where do I find my Table ID', 'difference between Development and Production', 'security review', 'secure my app', 'harden my Catalyst app', 'is my app ready to go live', 'collaborator permissions', 'MFA for collaborators', or any Catalyst ID or CLI question."
 metadata:
-  version: "2.1.2"
+  version: "2.2.0"
 ---
 
 > **⚠️ PRE-FLIGHT CHECK:** Before creating any project files, confirm that `.catalystrc` and
@@ -63,6 +63,7 @@ Load the relevant reference file for detailed information:
 | `references/architecture.md` | Service selection guide — which Catalyst service to use for which pattern, typical stack combinations, DC availability table for regionally restricted services |
 | `references/setup/claude-code.md` | Installing skills and connecting Zoho MCP in Claude Code (Claude Desktop) |
 | `references/setup/cursor.md` | Installing skills and connecting Zoho MCP in Cursor |
+| `references/setup/antigravity.md` | Installing the plugin, hooks, and connecting Zoho MCP in Google Antigravity |
 | `references/setup/github-copilot.md` | Installing skills and connecting Zoho MCP in GitHub Copilot (VS Code) |
 | `references/setup/vscode.md` | VS Code + GitHub Copilot Chat verification and troubleshooting |
 | `references/setup/codex.md` | Installing the Catalyst plugin in Codex; regional MCP endpoints bundled, no URL to paste |

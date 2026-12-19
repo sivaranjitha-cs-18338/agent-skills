@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "catalyst-in": {
+      "serverUrl": "https://zcatalyst.zohomcp.in/mcp/message",
+      "disabled": false
+    },
+    "catalyst-us": {
+      "serverUrl": "https://zcatalyst.zohomcp.com/mcp/message",
+      "disabled": true
+    },
+    "catalyst-eu": {
+      "serverUrl": "https://zcatalyst.zohomcp.eu/mcp/message",
+      "disabled": true
+    },
+    "catalyst-au": {
+      "serverUrl": "https://zcatalyst.zohomcp.com.au/mcp/message",
+      "disabled": true
+    },
+    "catalyst-ca": {
+      "serverUrl": "https://zcatalyst.zohomcp.ca/mcp/message",
+      "disabled": true
+    },
+    "catalyst-sa": {
+      "serverUrl": "https://zcatalyst.zohomcp.sa/mcp/message",
+      "disabled": true
+    },
+    "catalyst-jp": {
+      "serverUrl": "https://zcatalyst.zohomcp.jp/mcp/message",
+      "disabled": true
+    },
+    "catalyst-uae": {
+      "serverUrl": "https://zcatalyst.zohomcp.ae/mcp/message",
+      "disabled": true
+    }
+  }
+}

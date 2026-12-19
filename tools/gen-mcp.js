@@ -69,7 +69,24 @@ const single = JSON.stringify(
   2
 ) + '\n';
 
+// Antigravity: one server per DC with only the default (IN) enabled; it uses serverUrl and disabled.
+const antigravity = JSON.stringify(
+  {
+    mcpServers: Object.fromEntries(
+      DCS.map(([dc, tld], i) => [
+        `catalyst-${dc.toLowerCase()}`,
+        { serverUrl: url(tld), ...(i === 0 ? {} : { disabled: true }) },
+      ])
+    ),
+  },
+  null,
+  2
+) + '\n';
+
 const outputs = {
+  'mcp_config.json': antigravity,
+  // Antigravity loads rules only from rules/AGENTS.md; CATALYST.md stays the source.
+  'rules/AGENTS.md': fs.readFileSync(path.join(root, 'CATALYST.md'), 'utf8'),
   'platforms/claude/.mcp.json': single,
   'platforms/codex/.mcp.json': codex,
   'platforms/cursor/.mcp.json': multi,
@@ -135,6 +152,11 @@ if (check) {
       }
     }
   }
+  const agProbe = JSON.parse(fs.readFileSync(path.join(root, '.antigravity-plugin/plugin.json'), 'utf8'));
+  if (agProbe.name !== 'catalyst-by-zoho') {
+    console.error('.antigravity-plugin/plugin.json name must be catalyst-by-zoho');
+    failed = true;
+  }
   const gemini = JSON.parse(fs.readFileSync(path.join(root, 'gemini-extension.json'), 'utf8'));
   const gUrl = gemini.mcpServers && gemini.mcpServers['catalyst-by-zoho'] && gemini.mcpServers['catalyst-by-zoho'].httpUrl;
   if (gUrl !== url('${DC_DOMAIN}')) {
@@ -142,7 +164,7 @@ if (check) {
     failed = true;
   }
   const marketplaceFiles = ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.github/plugin/marketplace.json'];
-  const pluginFiles = ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'plugin.json', 'gemini-extension.json'];
+  const pluginFiles = ['.antigravity-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'plugin.json', 'gemini-extension.json'];
   const source = JSON.parse(fs.readFileSync(path.join(root, 'manifest.source.json'), 'utf8'));
   for (const f of marketplaceFiles) {
     const m = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));

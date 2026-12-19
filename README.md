@@ -128,6 +128,17 @@ codex plugin add catalyst-by-zoho@catalyst-by-zoho
 
 Restart Codex afterwards. IN is the default data center; to change it, ask Codex to "Switch Catalyst MCP to `<DC>`".
 
+### Option 4c: Google Antigravity
+
+```bash
+git clone https://github.com/catalystbyzoho/agent-skills.git
+cd agent-skills
+agy plugin validate .
+agy plugin install .
+```
+
+IN is enabled by default; to change the data center, disable `catalyst-in` and enable your region's server in Settings > Customizations > Installed MCP Servers. See `skills/catalyst-basics/references/setup/antigravity.md`.
+
 ### Option 5: GitHub Copilot
 
 **Plugin install (Copilot CLI):**

@@ -12,6 +12,7 @@ const src = JSON.parse(fs.readFileSync(path.join(root, 'manifest.source.json'), 
 const targets = {
   '.claude-plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license'])),
   '.cursor-plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
+  '.antigravity-plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
   '.codex-plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
   'plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
   'gemini-extension.json': (m) => Object.assign(m, pick(['version', 'description'])),

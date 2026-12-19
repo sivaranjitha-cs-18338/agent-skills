@@ -156,7 +156,7 @@ Every skill carries its own semver in `metadata.version` (`MAJOR.MINOR.PATCH`). 
 | Same fix applied across many skills | Bump each affected skill separately (usually PATCH each). |
 | Two open PRs touch the same skill | Each bumps from `main`. The one that merges second rebases and bumps again from the new `main` value — a conflict on the `version:` line is expected; resolve it by re-bumping, never by keeping either side as-is. |
 | Changes only outside `skills/` | No skill bump: evals, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, CI, plugin manifests. |
-| Plugin manifests (`.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`) | Bumped by the maintainer at release time, all three to the same value: PATCH if only skill PATCHes shipped, MINOR if any skill was added or got MINOR/MAJOR, MAJOR only for a breaking plugin-level change (install layout, skill removed or renamed). |
+| Plugin version (`manifest.source.json`, synced to every platform manifest) | One unified version for all plugins. Any skill change bumps it in the same PR: run `node tools/bump-plugin-version.js` (level derived from the skill bumps: PATCH, MINOR for a new skill or any MINOR bump, MAJOR for a MAJOR bump or removed skill; pass `patch\|minor\|major` to override). It bumps from the `main` version, so re-running is a no-op. `scripts/check-versions.sh` fails if it was not bumped. |
 
 ### Check before opening a PR
 

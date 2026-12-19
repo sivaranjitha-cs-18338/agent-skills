@@ -71,14 +71,14 @@
         "name": "catalyst-basics",
         "description": "Core Catalyst project setup — directory structure, environments, CLI commands, and all Catalyst IDs (Project ID, ZAID, Table ID, Segment ID, Org ID). Trigger on 'start a Catalyst project', 'what is .catalystrc', 'where do I find my Table ID', 'difference between Development and Production', 'security review', 'secure my app', 'harden my Catalyst app', 'is my app ready to go live', 'collaborator permissions', 'MFA for collaborators', or any Catalyst ID or CLI question.",
         "metadata": {
-          "version": "2.1.2"
+          "version": "2.2.0"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-basics/SKILL.md",
-          "digest": "sha256:05d5e4a5312b6468acf8faf23009af1e7d1b9a2fd9f1ccbc041abec6c9937c1b",
-          "size": 7027
+          "digest": "sha256:3a5f55d7308d3b6df0f34d19debf4dfd6b90cbdc1aa2087f0ce270d1f05f762c",
+          "size": 7143
         },
         {
           "uri": "skill://catalyst-basics/references/architecture.md",
@@ -114,6 +114,11 @@
           "uri": "skill://catalyst-basics/references/secure-practices.md",
           "digest": "sha256:bbfd2c1e6a6445f7f4b1d2bad5ecc2b93814d46e70304368a775716b69d693fb",
           "size": 10180
+        },
+        {
+          "uri": "skill://catalyst-basics/references/setup/antigravity.md",
+          "digest": "sha256:fda09e6b577984a95ca09aa1ab546889d9a381a1a233e9a854aea74dedcd7305",
+          "size": 3191
         },
         {
           "uri": "skill://catalyst-basics/references/setup/claude-code.md",

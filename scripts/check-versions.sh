@@ -58,4 +58,13 @@ for skill in $changed; do
   printf "%-28s %-8s %-8s %s\n" "$skill" "$old" "$now" "$status"
 done
 
+# The unified plugin version (manifest.source.json, synced to every platform manifest)
+# must also go up whenever any skill changed. Fix with: node tools/bump-plugin-version.js
+plugin_version() { sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1; }
+plugin_now=$(plugin_version < manifest.source.json)
+plugin_old=$(git show "${base}:manifest.source.json" 2>/dev/null | plugin_version || true)
+[ -z "$plugin_old" ] && plugin_old=$(git show "${base}:.claude-plugin/plugin.json" | plugin_version)
+if greater "$plugin_now" "$plugin_old"; then pstatus="ok"; else pstatus="FAIL: skills changed but plugin version not bumped"; fail=1; fi
+printf "%-28s %-8s %-8s %s\n" "(plugin)" "$plugin_old" "$plugin_now" "$pstatus"
+
 exit "$fail"
