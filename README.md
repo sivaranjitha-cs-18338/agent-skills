@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.1.0-E42527" alt="Version 2.1.0">
-  <img src="https://img.shields.io/badge/skills-19-1f1f1f" alt="19 skills">
+  <img src="https://img.shields.io/badge/version-2.2.0-E42527" alt="Version 2.2.0">
+  <img src="https://img.shields.io/badge/skills-20-1f1f1f" alt="20 skills">
   <img src="https://img.shields.io/badge/license-Apache%202.0-1f1f1f" alt="Apache 2.0 license">
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Copilot%20·%20Gemini%20CLI%20·%20Windsurf-1f1f1f" alt="Works with Claude Code, Cursor, Copilot, Gemini CLI and Windsurf">
 </p>
@@ -23,6 +23,8 @@
 ```bash
 npx skills add catalystbyzoho/agent-skills
 ```
+
+The skills CLI has no git ref flag, so this install follows the repository default branch. Plugin installs that can pin use the `v2.2.0` tag.
 
 ## What's included
 
@@ -53,6 +55,7 @@ npx skills add catalystbyzoho/agent-skills
 | QuickML (ML pipelines, AutoML, LLM Serving, RAG) | `catalyst-quickml` |
 | Zoho MCP (`CatalystbyZoho_*` tools) | `catalyst-zoho-mcp` |
 | Job Scheduling (job pools, immediate jobs, crons) | `catalyst-job-scheduling` |
+| Switch the regional MCP data center | `catalyst-switch-dc` |
 | Project setup, CLI, environments, architecture | `catalyst-basics` |
 
 ### Also covered (via reference files, no dedicated skill)
@@ -69,7 +72,7 @@ Install with a single command. It works with Cursor, Claude Code, Copilot, Winds
 npx skills add catalystbyzoho/agent-skills
 ```
 
-The CLI automatically detects which AI tools you have configured and installs the skills in the right location for each one.
+The CLI automatically detects which AI tools you have configured and installs the skills in the right location for each one. It has no git ref flag, so this install follows the repository default branch.
 
 ---
 
@@ -79,9 +82,9 @@ The CLI automatically detects which AI tools you have configured and installs th
 
 **Steps:**
 
-1. Register this repository as a plugin marketplace source:
+1. Register this repository as a plugin marketplace source, pinned to the `v2.2.0` tag:
    ```
-   /plugin marketplace add catalystbyzoho/agent-skills
+   /plugin marketplace add catalystbyzoho/agent-skills#v2.2.0
    ```
 
 2. Install the Catalyst skill plugin:
@@ -104,15 +107,15 @@ The CLI automatically detects which AI tools you have configured and installs th
 ### Option 3: Gemini CLI (Extension)
 
 ```bash
-gemini extensions install https://github.com/catalystbyzoho/agent-skills
+gemini extensions install https://github.com/catalystbyzoho/agent-skills --ref v2.2.0
 ```
 
 ### Option 4: Cursor
 
 **Via symlink (recommended):**
 ```bash
-git clone https://github.com/catalystbyzoho/agent-skills.git
-ln -s /path/to/catalyst-skills/skills ~/.cursor/rules/catalyst-by-zoho
+git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
+ln -s /path/to/agent-skills/skills ~/.cursor/rules/catalyst-by-zoho
 ```
 
 **Or via the plugin manifest:** The `.cursor-plugin/plugin.json` in this repo points Cursor
@@ -122,7 +125,7 @@ Alternatively, copy the `.cursor-plugin/`, `platforms/cursor/` and `skills/` fol
 ### Option 4b: Codex
 
 ```bash
-codex plugin marketplace add catalystbyzoho/agent-skills
+codex plugin marketplace add catalystbyzoho/agent-skills --ref v2.2.0
 codex plugin add catalyst-by-zoho@catalyst-by-zoho
 ```
 
@@ -131,7 +134,7 @@ Restart Codex afterwards. IN is the default data center; to change it, ask Codex
 ### Option 4c: Google Antigravity
 
 ```bash
-git clone https://github.com/catalystbyzoho/agent-skills.git
+git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
 cd agent-skills
 agy plugin validate .
 agy plugin install .
@@ -146,13 +149,14 @@ IN is enabled by default; to change the data center, disable `catalyst-in` and e
 copilot plugin marketplace add catalystbyzoho/agent-skills
 copilot plugin install catalyst-by-zoho@catalyst-by-zoho
 ```
+Copilot's marketplace add takes no git ref, so this install follows the repository default branch. `catalyst agents install` pins the other tools to `v2.2.0` and warns that Copilot cannot.
 Copilot enables every bundled regional server; disable the ones you don't use with `copilot mcp disable catalyst-<dc>` (keep `catalyst-in` for the default).
 
 **Or, skills only (manual):**
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/catalystbyzoho/agent-skills.git
+   git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
    ```
 2. **Append** the contents of `skills/catalyst-by-zoho/SKILL.md` to your project's `.github/copilot-instructions.md`. Do not replace the file if it already has content.
 
@@ -177,7 +181,7 @@ Copilot enables every bundled regional server; disable the ones you don't use wi
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/catalystbyzoho/agent-skills.git
+   git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
    ```
 2. Copy `skills/` into your project's `.windsurfrules/` directory
 
@@ -185,7 +189,7 @@ Copilot enables every bundled regional server; disable the ones you don't use wi
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/catalystbyzoho/agent-skills.git
+   git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
    ```
 2. Point your AI tool to the `skills/` directory, or copy its contents to wherever your tool reads skill/instruction files
 

@@ -1,8 +1,7 @@
 {
   "mcpServers": {
     "catalyst-in": {
-      "serverUrl": "https://zcatalyst.zohomcp.in/mcp/message",
-      "disabled": false
+      "serverUrl": "https://zcatalyst.zohomcp.in/mcp/message"
     },
     "catalyst-us": {
       "serverUrl": "https://zcatalyst.zohomcp.com/mcp/message",

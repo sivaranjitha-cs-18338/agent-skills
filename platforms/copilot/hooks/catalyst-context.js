@@ -131,7 +131,7 @@ function gte(a, b) {
 
 // Look for the Catalyst MCP server in the .mcp.json files this hook can see:
 // the project's own config, then the plugin's bundled config (via
-// CLAUDE_PLUGIN_ROOT — the plugin ships its own .mcp.json, so the server is
+// PLUGIN_ROOT / COPILOT_PLUGIN_ROOT / CLAUDE_PLUGIN_ROOT — the plugin ships its own .mcp.json, so the server is
 // usually provided there, not by the user's project). This detects whether the
 // server is *configured* and at which endpoint — it says NOTHING about live
 // connectivity or authentication, which only the model's tool list can confirm.
@@ -162,7 +162,7 @@ function findCatalystMcp(projectRoot) {
   };
   add(projectRoot, 'project');
   add(process.cwd(), 'cwd');
-  const copilotRoot = process.env.CLAUDE_PLUGIN_ROOT;
+  const copilotRoot = process.env.PLUGIN_ROOT || process.env.COPILOT_PLUGIN_ROOT || process.env.CLAUDE_PLUGIN_ROOT;
   add(copilotRoot && path.join(copilotRoot, 'platforms', 'copilot'), 'plugin');
   add(copilotRoot, 'plugin');
 
