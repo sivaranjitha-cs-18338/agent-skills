@@ -69,14 +69,13 @@ const single = JSON.stringify(
   2
 ) + '\n';
 
-// Antigravity: one server per DC with only the default (IN) enabled; it uses serverUrl and disabled.
+// Antigravity: one server per DC, all enabled. `agy mcp enable` cannot turn on a server the
+// plugin ships disabled, so `catalyst agents install agy` disables the unused ones instead.
+// It uses serverUrl.
 const antigravity = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
-      DCS.map(([dc, tld], i) => [
-        `catalyst-${dc.toLowerCase()}`,
-        { serverUrl: url(tld), ...(i === 0 ? {} : { disabled: true }) },
-      ])
+      DCS.map(([dc, tld]) => [`catalyst-${dc.toLowerCase()}`, { serverUrl: url(tld) }])
     ),
   },
   null,

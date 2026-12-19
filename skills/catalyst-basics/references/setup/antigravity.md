@@ -27,9 +27,9 @@ Skills load from `skills/`. To verify, open Antigravity in your Catalyst project
 
 ## MCP Setup
 
-The plugin's `mcp_config.json` defines one Zoho MCP server per data center, namespaced `catalyst-by-zoho_catalyst-<dc>` (`in`, `us`, `eu`, `au`, `ca`, `sa`, `jp`, `uae`). **Only `catalyst-in` is enabled by default.**
+The plugin's `mcp_config.json` defines one Zoho MCP server per data center, namespaced `catalyst-by-zoho_catalyst-<dc>` (`in`, `us`, `eu`, `au`, `ca`, `sa`, `jp`, `uae`). **All eight are enabled by default**, because Antigravity cannot enable a server the plugin ships disabled. Disable the ones you don't use.
 
-**Switch data center:** `catalyst agents install agy` enables the server for your login's DC (it runs `agy mcp enable` / `disable`). Or do it by hand: in Antigravity go to **Settings → Customizations → Installed MCP Servers**, disable `catalyst-in` and enable the server for your DC. (Or set `"disabled": true/false` per server in `mcp_config.json` and reinstall.)
+**Choose a data center:** `catalyst agents install agy` keeps only the server for your login's DC and disables the other seven (`agy mcp disable`). Or do it by hand: `agy mcp disable catalyst-by-zoho_catalyst-<dc>` for each data center you don't use, or use **Settings → Customizations → Installed MCP Servers**.
 
 **Authorize:** the first MCP call opens a browser to log in with Zoho (one time). Plugin servers don't appear in `agy mcp list`.
 

@@ -140,7 +140,7 @@ agy plugin validate .
 agy plugin install .
 ```
 
-IN is enabled by default; to change the data center, disable `catalyst-in` and enable your region's server in Settings > Customizations > Installed MCP Servers. See `skills/catalyst-basics/references/setup/antigravity.md`.
+All eight regional servers are enabled by default; disable the ones you don't use with `agy mcp disable catalyst-by-zoho_catalyst-<dc>` or in Settings > Customizations > Installed MCP Servers (`catalyst agents install agy` does this for your login's DC). See `skills/catalyst-basics/references/setup/antigravity.md`.
 
 ### Option 5: GitHub Copilot
 

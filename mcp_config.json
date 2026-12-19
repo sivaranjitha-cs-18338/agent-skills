@@ -4,32 +4,25 @@
       "serverUrl": "https://zcatalyst.zohomcp.in/mcp/message"
     },
     "catalyst-us": {
-      "serverUrl": "https://zcatalyst.zohomcp.com/mcp/message",
-      "disabled": true
+      "serverUrl": "https://zcatalyst.zohomcp.com/mcp/message"
     },
     "catalyst-eu": {
-      "serverUrl": "https://zcatalyst.zohomcp.eu/mcp/message",
-      "disabled": true
+      "serverUrl": "https://zcatalyst.zohomcp.eu/mcp/message"
     },
     "catalyst-au": {
-      "serverUrl": "https://zcatalyst.zohomcp.com.au/mcp/message",
-      "disabled": true
+      "serverUrl": "https://zcatalyst.zohomcp.com.au/mcp/message"
     },
     "catalyst-ca": {
-      "serverUrl": "https://zcatalyst.zohomcp.ca/mcp/message",
-      "disabled": true
+      "serverUrl": "https://zcatalyst.zohomcp.ca/mcp/message"
     },
     "catalyst-sa": {
-      "serverUrl": "https://zcatalyst.zohomcp.sa/mcp/message",
-      "disabled": true
+      "serverUrl": "https://zcatalyst.zohomcp.sa/mcp/message"
     },
     "catalyst-jp": {
-      "serverUrl": "https://zcatalyst.zohomcp.jp/mcp/message",
-      "disabled": true
+      "serverUrl": "https://zcatalyst.zohomcp.jp/mcp/message"
     },
     "catalyst-uae": {
-      "serverUrl": "https://zcatalyst.zohomcp.ae/mcp/message",
-      "disabled": true
+      "serverUrl": "https://zcatalyst.zohomcp.ae/mcp/message"
     }
   }
 }
