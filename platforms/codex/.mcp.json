@@ -1,13 +1,13 @@
 {
   "mcpServers": {
-    "catalyst-in": {
+    "zcatalyst-in": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.in/mcp/message",
       "http_headers": {
         "X-ZMCP-Client": "codex"
       }
     },
-    "catalyst-us": {
+    "zcatalyst-us": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.com/mcp/message",
       "http_headers": {
@@ -15,7 +15,7 @@
       },
       "enabled": false
     },
-    "catalyst-eu": {
+    "zcatalyst-eu": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.eu/mcp/message",
       "http_headers": {
@@ -23,7 +23,7 @@
       },
       "enabled": false
     },
-    "catalyst-au": {
+    "zcatalyst-au": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.com.au/mcp/message",
       "http_headers": {
@@ -31,7 +31,7 @@
       },
       "enabled": false
     },
-    "catalyst-ca": {
+    "zcatalyst-ca": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.ca/mcp/message",
       "http_headers": {
@@ -39,7 +39,7 @@
       },
       "enabled": false
     },
-    "catalyst-sa": {
+    "zcatalyst-sa": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.sa/mcp/message",
       "http_headers": {
@@ -47,7 +47,7 @@
       },
       "enabled": false
     },
-    "catalyst-jp": {
+    "zcatalyst-jp": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.jp/mcp/message",
       "http_headers": {
@@ -55,7 +55,7 @@
       },
       "enabled": false
     },
-    "catalyst-uae": {
+    "zcatalyst-uae": {
       "type": "streamable-http",
       "url": "https://zcatalyst.zohomcp.ae/mcp/message",
       "http_headers": {

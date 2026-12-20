@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bumps the unified plugin version in manifest.source.json and syncs it to every
-// platform manifest (Claude, Codex, Copilot, Cursor, Gemini, Antigravity, marketplaces).
+// platform manifest (Claude, Codex, Copilot, Cursor, Antigravity, marketplaces).
 // Without a level it is derived from the skill bumps against the base ref:
 // a new skill or a MINOR bump gives minor, a MAJOR bump gives major, otherwise patch.
 // The bump is computed from the base version, so re-running within a PR is a no-op.

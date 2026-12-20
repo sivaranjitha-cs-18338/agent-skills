@@ -43,10 +43,10 @@ test('plugin manifest points to the shared regional MCP definitions', () => {
   assert.equal(fs.existsSync(path.join(REPOSITORY_ROOT, '.app.json')), false);
   assert.deepEqual(
     Object.keys(definitions).sort(),
-    Object.keys(DC_URLS).map((dc) => `catalyst-${dc.toLowerCase()}`).sort()
+    Object.keys(DC_URLS).map((dc) => `zcatalyst-${dc.toLowerCase()}`).sort()
   );
   for (const [server, definition] of Object.entries(definitions)) {
-    const dc = server.replace('catalyst-', '').toUpperCase();
+    const dc = server.replace('zcatalyst-', '').toUpperCase();
     assert.equal(definition.url, DC_URLS[dc]);
   }
 });
@@ -66,7 +66,7 @@ test('switches DC while preserving unrelated settings and server policy', () => 
   const original = [
     'model = "gpt-5"',
     '',
-    `[plugins."${PLUGIN_ID}".mcp_servers."catalyst-in"]`,
+    `[plugins."${PLUGIN_ID}".mcp_servers."zcatalyst-in"]`,
     'enabled = true',
     'default_tools_approval_mode = "prompt"',
     '',
@@ -89,7 +89,7 @@ test('switches DC while preserving unrelated settings and server policy', () => 
 
 test('supports bare regional server keys in existing Codex policy', () => {
   const original = [
-    `[plugins."${PLUGIN_ID}".mcp_servers.catalyst-us]`,
+    `[plugins."${PLUGIN_ID}".mcp_servers.zcatalyst-us]`,
     'enabled = true',
     '',
   ].join('\n');
@@ -112,10 +112,10 @@ test('rejects unsupported data centers', () => {
 
 test('rejects duplicate regional policy tables', () => {
   const duplicate = [
-    `[plugins."${PLUGIN_ID}".mcp_servers.catalyst-us]`,
+    `[plugins."${PLUGIN_ID}".mcp_servers.zcatalyst-us]`,
     'enabled = true',
     '',
-    `[plugins."${PLUGIN_ID}".mcp_servers."catalyst-us"]`,
+    `[plugins."${PLUGIN_ID}".mcp_servers."zcatalyst-us"]`,
     'enabled = false',
     '',
   ].join('\n');
@@ -250,7 +250,7 @@ test('fresh install with no config uses the bundled default (IN)', () => {
 });
 
 test('partial policy keeps the bundled default for unlisted servers', () => {
-  const partial = [`[plugins."${PLUGIN_ID}".mcp_servers.catalyst-eu]`, 'enabled = true', ''].join('\n');
+  const partial = [`[plugins."${PLUGIN_ID}".mcp_servers.zcatalyst-eu]`, 'enabled = true', ''].join('\n');
   const state = effectiveState(partial);
   assert.equal(state.state, 'ambiguous');
   assert.deepEqual(state.enabled.map((e) => e.dc).sort(), ['EU', 'IN']);
@@ -264,7 +264,7 @@ test('full policy selecting one DC is valid', () => {
 
 test('edits single-quoted tables and quoted enabled keys', () => {
   const original = [
-    "[plugins.'" + PLUGIN_ID + "'.mcp_servers.'catalyst-us']",
+    "[plugins.'" + PLUGIN_ID + "'.mcp_servers.'zcatalyst-us']",
     '"enabled" = true # keep',
     '',
   ].join('\n');

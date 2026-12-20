@@ -39,7 +39,7 @@ Create `.vscode/mcp.json` in your workspace root:
 ```json
 {
   "servers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "http",
       "url": "https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message"
     }

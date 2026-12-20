@@ -40,7 +40,7 @@ Create or edit `.cursor/mcp.json` in your project root:
 ```json
 {
   "mcpServers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "streamable-http",
       "url": "https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message"
     }

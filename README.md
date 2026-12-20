@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/version-2.2.0-E42527" alt="Version 2.2.0">
   <img src="https://img.shields.io/badge/skills-20-1f1f1f" alt="20 skills">
   <img src="https://img.shields.io/badge/license-Apache%202.0-1f1f1f" alt="Apache 2.0 license">
-  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Copilot%20·%20Gemini%20CLI%20·%20Windsurf-1f1f1f" alt="Works with Claude Code, Cursor, Copilot, Gemini CLI and Windsurf">
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Copilot%20·%20Windsurf-1f1f1f" alt="Works with Claude Code, Cursor, Copilot and Windsurf">
 </p>
 
 ```bash
@@ -104,13 +104,7 @@ The CLI automatically detects which AI tools you have configured and installs th
    > For full details and verification steps, see the [Zoho MCP setup section](#zoho-mcp-setup-recommended-all-tools) below.
 
 
-### Option 3: Gemini CLI (Extension)
-
-```bash
-gemini extensions install https://github.com/catalystbyzoho/agent-skills --ref v2.2.0
-```
-
-### Option 4: Cursor
+### Option 3: Cursor
 
 **Via symlink (recommended):**
 ```bash
@@ -122,7 +116,7 @@ ln -s /path/to/agent-skills/skills ~/.cursor/rules/catalyst-by-zoho
 to the `skills/` directory automatically if Cursor supports plugin manifests in your version.
 Alternatively, copy the `.cursor-plugin/`, `platforms/cursor/` and `skills/` folders (and the root `.mcp.json` equivalent under `platforms/cursor/`) into your project root.
 
-### Option 4b: Codex
+### Option 3b: Codex
 
 ```bash
 codex plugin marketplace add catalystbyzoho/agent-skills --ref v2.2.0
@@ -131,7 +125,7 @@ codex plugin add catalyst-by-zoho@catalyst-by-zoho
 
 Restart Codex afterwards. IN is the default data center; to change it, ask Codex to "Switch Catalyst MCP to `<DC>`".
 
-### Option 4c: Google Antigravity
+### Option 3c: Google Antigravity
 
 ```bash
 git clone --branch v2.2.0 https://github.com/catalystbyzoho/agent-skills.git
@@ -142,7 +136,7 @@ agy plugin install .
 
 The plugin installs disabled until you open `/plugin`, turn it on and enter `DC_DOMAIN` (the domain for your data center: `in`, `com`, `eu`, `com.au`, `ca`, `sa`, `jp` or `ae`). See `skills/catalyst-basics/references/setup/antigravity.md`.
 
-### Option 5: GitHub Copilot
+### Option 4: GitHub Copilot
 
 **Plugin install (Copilot CLI):**
 ```bash
@@ -150,7 +144,7 @@ copilot plugin marketplace add catalystbyzoho/agent-skills
 copilot plugin install catalyst-by-zoho@catalyst-by-zoho
 ```
 Copilot's marketplace add takes no git ref, so this install follows the repository default branch. `catalyst agents install` pins the other tools to `v2.2.0` and warns that Copilot cannot.
-Copilot enables every bundled regional server; disable the ones you don't use with `copilot mcp disable catalyst-<dc>` (keep `catalyst-in` for the default).
+Copilot enables every bundled regional server; disable the ones you don't use with `copilot mcp disable zcatalyst-<dc>` (keep `zcatalyst-in` for the default).
 
 **Or, skills only (manual):**
 
@@ -177,7 +171,7 @@ Copilot enables every bundled regional server; disable the ones you don't use wi
 
 3. Copy the `skills/` folder into `.github/` for the agent to load reference files on demand
 
-### Option 6: Windsurf
+### Option 5: Windsurf
 
 1. Clone the repo:
    ```bash
@@ -185,7 +179,7 @@ Copilot enables every bundled regional server; disable the ones you don't use wi
    ```
 2. Copy `skills/` into your project's `.windsurfrules/` directory
 
-### Option 7: Any other AI tool (Manual)
+### Option 6: Any other AI tool (Manual)
 
 1. Clone the repo:
    ```bash
@@ -203,7 +197,7 @@ To let the AI manage Catalyst infrastructure (create tables, query data, manage 
 4. Copy your MCP server URL: go to the **Connect tab** → **Server URL** field (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
 5. Add it to your tool's MCP config (the shipped `.mcp.json` already points to the regional Catalyst servers; use this only for a custom server)
 
-> **Note:** Claude Code gets one `catalyst-by-zoho` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. Codex, Cursor and GitHub Copilot ship one `catalyst-<dc>` server per data center (`catalyst-in` is the default) because they do not expand variables in the server URL; enable the one for your DC and disable the others. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
+> **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. Codex, Cursor and GitHub Copilot ship one `zcatalyst-<dc>` server per data center (`zcatalyst-in` is the default) because they do not expand variables in the server URL; enable the one for your DC and disable the others. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
 See `skills/catalyst-zoho-mcp/references/zoho-mcp.md` for detailed setup and verification steps.
 

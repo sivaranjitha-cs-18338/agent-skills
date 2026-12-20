@@ -32,7 +32,7 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "streamable-http",
       "url": "<dc-mcp-url>"
     }
@@ -45,7 +45,7 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "streamable-http",
       "url": "<dc-mcp-url>"
     }
@@ -58,7 +58,7 @@ Windows: `%APPDATA%\Claude\claude_desktop_config.json`):
 ```json
 {
   "servers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "http",
       "url": "<dc-mcp-url>"
     }

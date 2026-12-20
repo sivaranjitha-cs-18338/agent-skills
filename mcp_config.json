@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "serverUrl": "https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message",
       "variables": [
         {

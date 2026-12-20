@@ -28,7 +28,7 @@ const DC_URLS = Object.freeze({
 });
 
 const SERVER_TO_DC = Object.freeze(
-  Object.fromEntries(Object.keys(DC_URLS).map((dc) => [`catalyst-${dc.toLowerCase()}`, dc]))
+  Object.fromEntries(Object.keys(DC_URLS).map((dc) => [`zcatalyst-${dc.toLowerCase()}`, dc]))
 );
 const SERVERS = Object.keys(SERVER_TO_DC);
 
@@ -141,7 +141,7 @@ function effectiveState(configText, options = {}) {
 // changes; the result is parsed again and refused if anything else differs.
 // ---------------------------------------------------------------------------
 
-// Key path of a table header such as [plugins.'a@b'."mcp_servers".catalyst-in],
+// Key path of a table header such as [plugins.'a@b'."mcp_servers".zcatalyst-in],
 // or null when the line is not a plain table header.
 function headerPath(line) {
   const trimmed = line.trim();

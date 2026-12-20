@@ -40,7 +40,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 ```json
 {
   "mcpServers": {
-    "catalyst-by-zoho": {
+    "zcatalyst": {
       "type": "streamable-http",
       "url": "https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message"
     }

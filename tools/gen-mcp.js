@@ -30,7 +30,7 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 const multi = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
-      DCS.map(([dc, tld]) => [`catalyst-${dc.toLowerCase()}`, { type: 'streamable-http', url: url(tld) }])
+      DCS.map(([dc, tld]) => [`zcatalyst-${dc.toLowerCase()}`, { type: 'streamable-http', url: url(tld) }])
     ),
   },
   null,
@@ -42,7 +42,7 @@ const codex = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
       DCS.map(([dc, tld], i) => [
-        `catalyst-${dc.toLowerCase()}`,
+        `zcatalyst-${dc.toLowerCase()}`,
         {
           type: 'streamable-http',
           url: url(tld),
@@ -59,7 +59,7 @@ const codex = JSON.stringify(
 const single = JSON.stringify(
   {
     mcpServers: {
-      'catalyst-by-zoho': {
+      zcatalyst: {
         type: 'streamable-http',
         url: url('${user_config.dc_domain}'),
       },
@@ -71,11 +71,11 @@ const single = JSON.stringify(
 
 // Antigravity: one server whose host comes from the DC_DOMAIN variable, which agy prompts for in
 // /plugin when the plugin is enabled. Variables have no default and are not read from the OS
-// environment. The key is `catalyst` so the tool prefix (mcp_catalyst-by-zoho_catalyst_) stays within 31 characters.
+// environment.
 const antigravity = JSON.stringify(
   {
     mcpServers: {
-      catalyst: {
+      zcatalyst: {
         serverUrl: url('${DC_DOMAIN}'),
         variables: [
           {
@@ -165,14 +165,8 @@ if (check) {
     console.error('.antigravity-plugin/plugin.json name must be catalyst-by-zoho');
     failed = true;
   }
-  const gemini = JSON.parse(fs.readFileSync(path.join(root, 'gemini-extension.json'), 'utf8'));
-  const gUrl = gemini.mcpServers && gemini.mcpServers['catalyst-by-zoho'] && gemini.mcpServers['catalyst-by-zoho'].httpUrl;
-  if (gUrl !== url('${DC_DOMAIN}')) {
-    console.error(`gemini-extension.json httpUrl must be ${url('${DC_DOMAIN}')}`);
-    failed = true;
-  }
   const marketplaceFiles = ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.github/plugin/marketplace.json'];
-  const pluginFiles = ['.antigravity-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'plugin.json', 'gemini-extension.json'];
+  const pluginFiles = ['.antigravity-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'plugin.json'];
   const source = JSON.parse(fs.readFileSync(path.join(root, 'manifest.source.json'), 'utf8'));
   for (const f of marketplaceFiles) {
     const m = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));

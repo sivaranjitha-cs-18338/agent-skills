@@ -27,7 +27,7 @@ Skills load from `skills/`. To verify, open Antigravity in your Catalyst project
 
 ## MCP Setup
 
-The plugin's `mcp_config.json` defines one Zoho MCP server, `catalyst-by-zoho_catalyst`, whose URL is `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. `DC_DOMAIN` is a plugin MCP variable: `agy plugin install` leaves the plugin disabled until you open `/plugin`, turn it on and enter the domain for your data center.
+The plugin's `mcp_config.json` defines one Zoho MCP server, `zcatalyst`, whose URL is `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. `DC_DOMAIN` is a plugin MCP variable: `agy plugin install` leaves the plugin disabled until you open `/plugin`, turn it on and enter the domain for your data center.
 
 | DC | `DC_DOMAIN` |
 |----|-------------|
