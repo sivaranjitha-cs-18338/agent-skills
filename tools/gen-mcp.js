@@ -25,8 +25,8 @@ const DCS = [
 const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
 // Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
-// server whose host follows the plugin's `dc_domain` option (default IN). The other
-// tools do not expand variables in `url`, so each gets one literal server per DC.
+// server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
+// does the same with a `variables` entry; Codex and Cursor/Copilot get one literal server per DC.
 const multi = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
@@ -69,14 +69,23 @@ const single = JSON.stringify(
   2
 ) + '\n';
 
-// Antigravity: one server per DC, all enabled. `agy mcp enable` cannot turn on a server the
-// plugin ships disabled, so `catalyst agents install agy` disables the unused ones instead.
-// It uses serverUrl.
+// Antigravity: one server whose host comes from the DC_DOMAIN variable, which agy prompts for in
+// /plugin when the plugin is enabled. Variables have no default and are not read from the OS
+// environment. The key is `catalyst` so the tool prefix (mcp_catalyst-by-zoho_catalyst_) stays within 31 characters.
 const antigravity = JSON.stringify(
   {
-    mcpServers: Object.fromEntries(
-      DCS.map(([dc, tld]) => [`catalyst-${dc.toLowerCase()}`, { serverUrl: url(tld) }])
-    ),
+    mcpServers: {
+      catalyst: {
+        serverUrl: url('${DC_DOMAIN}'),
+        variables: [
+          {
+            name: 'DC_DOMAIN',
+            title: 'Catalyst data center domain',
+            description: DCS.map(([dc, tld]) => `${tld} (${dc})`).join(', ') + '. Enter the domain for your account data center, for example in.',
+          },
+        ],
+      },
+    },
   },
   null,
   2

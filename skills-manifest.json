@@ -117,8 +117,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/antigravity.md",
-          "digest": "sha256:2b08ef7f7ca499d856e913e7395867def172b5478446c8e6d8ded732183f8285",
-          "size": 3233
+          "digest": "sha256:1602b8edcfa29dc73285b43d2507666326efc13f8c2980ef26401ce3675c5213",
+          "size": 3510
         },
         {
           "uri": "skill://catalyst-basics/references/setup/claude-code.md",

@@ -140,7 +140,7 @@ agy plugin validate .
 agy plugin install .
 ```
 
-All eight regional servers are enabled by default; disable the ones you don't use with `agy mcp disable catalyst-by-zoho_catalyst-<dc>` or in Settings > Customizations > Installed MCP Servers (`catalyst agents install agy` does this for your login's DC). See `skills/catalyst-basics/references/setup/antigravity.md`.
+The plugin installs disabled until you open `/plugin`, turn it on and enter `DC_DOMAIN` (the domain for your data center: `in`, `com`, `eu`, `com.au`, `ca`, `sa`, `jp` or `ae`). See `skills/catalyst-basics/references/setup/antigravity.md`.
 
 ### Option 5: GitHub Copilot
 

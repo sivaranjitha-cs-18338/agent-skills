@@ -12,7 +12,7 @@ agy plugin install .
 agy plugin list        # catalyst-by-zoho should show as enabled
 ```
 
-Restart the Antigravity session after installing. The plugin ships skills, the `catalyst-reviewer` agent (`agents/`), the always-on rules (`rules/AGENTS.md`, generated from `CATALYST.md`), two hooks (`hooks.json`, scripts in `platforms/antigravity/hooks/`) and the Zoho MCP servers (`mcp_config.json`, generated). Antigravity only loads these from the plugin root, so they are not under `platforms/`.
+Restart the Antigravity session after installing. The plugin ships skills, the `catalyst-reviewer` agent (`agents/`), the always-on rules (`rules/AGENTS.md`, generated from `CATALYST.md`), two hooks (`hooks.json`, scripts in `platforms/antigravity/hooks/`) and the Zoho MCP server (`mcp_config.json`, generated). Antigravity only loads these from the plugin root, so they are not under `platforms/`.
 
 ## Skill Activation
 
@@ -27,9 +27,20 @@ Skills load from `skills/`. To verify, open Antigravity in your Catalyst project
 
 ## MCP Setup
 
-The plugin's `mcp_config.json` defines one Zoho MCP server per data center, namespaced `catalyst-by-zoho_catalyst-<dc>` (`in`, `us`, `eu`, `au`, `ca`, `sa`, `jp`, `uae`). **All eight are enabled by default**, because Antigravity cannot enable a server the plugin ships disabled. Disable the ones you don't use.
+The plugin's `mcp_config.json` defines one Zoho MCP server, `catalyst-by-zoho_catalyst`, whose URL is `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. `DC_DOMAIN` is a plugin MCP variable: `agy plugin install` leaves the plugin disabled until you open `/plugin`, turn it on and enter the domain for your data center.
 
-**Choose a data center:** `catalyst agents install agy` keeps only the server for your login's DC and disables the other seven (`agy mcp disable`). Or do it by hand: `agy mcp disable catalyst-by-zoho_catalyst-<dc>` for each data center you don't use, or use **Settings → Customizations → Installed MCP Servers**.
+| DC | `DC_DOMAIN` |
+|----|-------------|
+| IN | `in` |
+| US | `com` |
+| EU | `eu` |
+| AU | `com.au` |
+| CA | `ca` |
+| SA | `sa` |
+| JP | `jp` |
+| UAE | `ae` |
+
+**Choose a data center:** enter the domain from the table when `/plugin` asks. The variable has no default and is not read from OS environment variables. To change DC later, edit the value in `/plugin` (or the **Plugins** page in the Antigravity App) and restart the session.
 
 **Authorize:** the first MCP call opens a browser to log in with Zoho (one time). Plugin servers don't appear in `agy mcp list`.
 
@@ -41,13 +52,14 @@ The plugin's `mcp_config.json` defines one Zoho MCP server per data center, name
 - [ ] `catalyst init` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
 - [ ] `agy plugin list` shows `catalyst-by-zoho` enabled
-- [ ] The MCP server for your DC is enabled and authorized (`ZohoMCP_*` tools appear)
+- [ ] `DC_DOMAIN` is set for your DC in `/plugin` and the server is authorized (`ZohoMCP_*` tools appear)
 
 ## Common Errors
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| Agent uses the Catalyst CLI instead of MCP | MCP not authorized or wrong DC enabled | Enable the right DC server, authorize, restart session |
-| Region/auth errors from MCP | Account DC differs from the enabled server | Enable the matching `catalyst-<dc>` server only |
+| Agent uses the Catalyst CLI instead of MCP | MCP not authorized or `DC_DOMAIN` wrong | Fix `DC_DOMAIN` in `/plugin`, authorize, restart session |
+| Region/auth errors from MCP | Account DC differs from `DC_DOMAIN` | Set `DC_DOMAIN` to your DC's domain in `/plugin` |
+| Plugin shows disabled after install | MCP variables not yet filled | Open `/plugin`, turn the plugin on and enter `DC_DOMAIN` |
 | No session context injected | `.catalystrc` missing | Run `catalyst login` then `catalyst init` |
 | Hooks not firing | Plugin not reinstalled after edits | Run `agy plugin install .` and restart |

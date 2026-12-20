@@ -140,6 +140,7 @@ function gte(a, b) {
 // Only a recognised Catalyst regional host is reported, as a DC label. Anything
 // else (a personal server URL can carry a token, user info or query) is never echoed.
 function dcLabelFromUrl(url) {
+  if (/\$\{DC_DOMAIN\}/.test(String(url || ''))) return 'set by the DC_DOMAIN variable';
   try {
     const host = new URL(String(url || '')).hostname.toLowerCase();
     const m = /^(?:zcatalyst|catalyst)\.zohomcp\.(com\.au|com|eu|in|ca|sa|jp|ae)$/.exec(host);
@@ -543,7 +544,7 @@ function main() {
   }
   if (mcp.found) {
     lines.push(
-      `MCP: the catalyst-by-zoho server is configured (first/default data center: ${mcp.dc}, via the ${mcp.source} MCP config; the plugin ships one server per DC, all enabled by default). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the account's DC may differ from this endpoint; keep only the server for the account's DC enabled (agy mcp disable the others, or Antigravity Settings > Customizations > Installed MCP Servers). This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
+      `MCP: the catalyst-by-zoho server is configured (data center: ${mcp.dc}, via the ${mcp.source} MCP config). The plugin ships one server whose host comes from the DC_DOMAIN variable, entered in /plugin when the plugin is enabled (in, com, eu, com.au, ca, sa, jp, ae). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the DC_DOMAIN value may not match the account's DC; update it in /plugin. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
     );
   } else {
     lines.push(
