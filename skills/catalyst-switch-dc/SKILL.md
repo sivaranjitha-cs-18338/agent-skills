@@ -13,7 +13,7 @@ Use this skill when a user needs to select or change the regional Catalyst MCP e
 
 The procedure below is **Codex only**. It runs `codex plugin list` and edits `~/.codex/config.toml`.
 
-- **Not in Codex** (Claude Code, Cursor, GitHub Copilot): do **not** run any `codex` command or touch `~/.codex/`. Load `../catalyst-zoho-mcp/references/dc-switching.md` and follow its steps and the section for the current client. The plugin ships one `zcatalyst-<dc>` server per data center in `.mcp.json`; the user enables the one for their DC and disables the others. Prefer the client's `switch-dc` command when it has one.
+- **Not in Codex** (Claude Code, Cursor, GitHub Copilot): do **not** run any `codex` command or touch `~/.codex/`. Load `../catalyst-zoho-mcp/references/dc-switching.md` and follow its steps and the section for the current client. Cursor ships one `zcatalyst-<dc>` server per data center in `.mcp.json`, and the user enables the one for their DC and disables the others; Claude Code and GitHub Copilot ship one `zcatalyst` server driven by the `dc_domain` setting or the `DC_DOMAIN` environment variable. Prefer the client's `switch-dc` command when it has one.
 - **In Codex**: continue with the Safety Rules and Procedure below.
 
 ## Safety Rules

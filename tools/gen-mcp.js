@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates the MCP configs (platforms/claude/.mcp.json for Claude Code: one server driven by
-// userConfig; platforms/<tool>/.mcp.json: one server per Catalyst data center) and
+// userConfig; platforms/<tool>/.mcp.json: one server per Catalyst data center, except Copilot: one server driven by the DC_DOMAIN environment variable) and
 // verifies the DC URLs in dc-switching.md, the Codex switch-dc script and the
 // catalyst-switch-dc skill match it.
 // Usage: node tools/gen-mcp.js [--check]
@@ -91,6 +91,22 @@ const antigravity = JSON.stringify(
   2
 ) + '\n';
 
+// Copilot CLI expands ${VAR} in an MCP url from the environment, but has no prompt, no default for a
+// host (`${VAR:-in}` is rejected as an invalid url) and fails when the variable is unset. The host is
+// `zcatalyst.zohomcp.${DC_DOMAIN}`, so DC_DOMAIN must be exported before Copilot starts.
+const copilot = JSON.stringify(
+  {
+    mcpServers: {
+      zcatalyst: {
+        type: 'streamable-http',
+        url: url('${DC_DOMAIN}'),
+      },
+    },
+  },
+  null,
+  2
+) + '\n';
+
 const outputs = {
   'mcp_config.json': antigravity,
   // Antigravity loads rules only from rules/AGENTS.md; CATALYST.md stays the source.
@@ -98,7 +114,7 @@ const outputs = {
   'platforms/claude/.mcp.json': single,
   'platforms/codex/.mcp.json': codex,
   'platforms/cursor/.mcp.json': multi,
-  'platforms/copilot/.mcp.json': multi,
+  'platforms/copilot/.mcp.json': copilot,
 };
 let failed = false;
 
