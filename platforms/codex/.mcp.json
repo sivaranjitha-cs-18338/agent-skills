@@ -1,5 +1,4 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "zcatalyst": {
       "type": "streamable-http",
@@ -20,6 +19,9 @@
             }
           }
         }
+      },
+      "headers": {
+        "X-ZMCP-Client": "codex"
       }
     }
   }
