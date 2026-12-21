@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "zcatalyst": {
+      "type": "streamable-http",
+      "url": "https://zcatalyst.zohomcp.in/mcp/message",
+      "extensions": {
+        "com.openai": {
+          "urlTemplates": [
+            "https://zcatalyst.zohomcp.{dc}/mcp/message",
+            "https://zcatalyst.zohomcp.com.{cc}/mcp/message"
+          ],
+          "templateHelpUrls": {
+            "serverUrlGuide": "https://github.com/catalystbyzoho/agent-skills/blob/main/skills/catalyst-zoho-mcp/references/dc-switching.md"
+          },
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

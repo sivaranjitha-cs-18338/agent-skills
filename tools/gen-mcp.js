@@ -107,7 +107,44 @@ const copilot = JSON.stringify(
   2
 ) + '\n';
 
+// OpenAI plugin template (trusted developers only): one server, endpoint chosen by the
+// customer at activation. `dc` covers the single-label TLDs; `cc` covers com.au.
+const codexTemplate = JSON.stringify(
+  {
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+    mcpServers: {
+      zcatalyst: {
+        type: 'streamable-http',
+        url: url('in'),
+        extensions: {
+          'com.openai': {
+            urlTemplates: ['https://zcatalyst.zohomcp.{dc}/mcp/message', 'https://zcatalyst.zohomcp.com.{cc}/mcp/message'],
+            templateHelpUrls: {
+              serverUrlGuide:
+                'https://github.com/catalystbyzoho/agent-skills/blob/main/skills/catalyst-zoho-mcp/references/dc-switching.md',
+            },
+            auth: { type: 'oauth', client: { mode: 'dcr' } },
+          },
+        },
+      },
+    },
+  },
+  null,
+  2
+) + '\n';
+
+const codexManifest = JSON.parse(fs.readFileSync(path.join(root, '.codex-plugin/plugin.json'), 'utf8'));
+delete codexManifest.hooks;
+codexManifest.mcpServers = './mcp.json';
+codexManifest.skills = './skills/';
+codexManifest.interface.composerIcon = codexManifest.interface.logo = './assets/catalyst_logo.svg';
+codexManifest.interface.capabilities = ['MCP', 'Read', 'Write'];
+const codexTemplateManifest = JSON.stringify(codexManifest, null, 2) + '\n';
+
 const outputs = {
+  'platforms/codex-template/mcp.json': codexTemplate,
+  'platforms/codex-template/plugin.json': codexTemplateManifest,
+  'platforms/codex-template/assets/catalyst_logo.svg': fs.readFileSync(path.join(root, 'platforms/codex/assets/catalyst_logo.svg'), 'utf8'),
   'mcp_config.json': antigravity,
   // Antigravity loads rules only from rules/AGENTS.md; CATALYST.md stays the source.
   'rules/AGENTS.md': fs.readFileSync(path.join(root, 'CATALYST.md'), 'utf8'),

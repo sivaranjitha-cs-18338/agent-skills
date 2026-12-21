@@ -57,7 +57,7 @@ The single `zcatalyst` server (shown as `catalyst-by-zoho_zcatalyst`) uses `http
 
 ## Codex
 
-Load the `catalyst-switch-dc` skill. It enables exactly one regional server through plugin-scoped policy in `~/.codex/config.toml`. Do not edit the plugin's `.mcp.json`. Restart Codex afterwards so the tool list is rebuilt.
+Load the `catalyst-switch-dc` skill. It enables exactly one regional server through plugin-scoped policy in `~/.codex/config.toml`. Do not edit the plugin's `.mcp.json`. Restart Codex afterwards so the tool list is rebuilt. If Catalyst was installed from the OpenAI plugin template (`platforms/codex-template/`), there is one `zcatalyst` server and the DC is the URL entered at activation: edit that URL instead and re-authorize.
 
 ---
 

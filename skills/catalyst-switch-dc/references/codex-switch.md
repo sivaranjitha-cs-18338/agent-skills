@@ -39,6 +39,15 @@ Codex-only procedure for selecting the regional Catalyst MCP server through the 
 6. Report the selected DC and endpoint. Tell the user to restart Codex and complete the browser OAuth flow for that regional endpoint.
 7. Stop. Do not perform any Catalyst MCP operation until a new session confirms that exactly one regional server is enabled and the `ZohoMCP_*` meta-tools are available.
 
+## Template Install (single server)
+
+Only when Catalyst is installed from the OpenAI plugin template (`platforms/codex-template/`), which declares one `zcatalyst` server instead of eight regional ones. There is no `switch-dc.js` step: the DC is the server URL chosen when the plugin is activated.
+
+1. Ask the user to choose one of `US`, `EU`, `IN`, `AU`, `CA`, `SA`, `JP`, `UAE`. Do not default.
+2. Give the matching endpoint from the DC table in `../../catalyst-zoho-mcp/references/dc-switching.md`. It fits `https://zcatalyst.zohomcp.{dc}/mcp/message` (`dc` is `in`, `com`, `eu`, `ca`, `sa`, `jp` or `ae`) or, for AU, `https://zcatalyst.zohomcp.com.{cc}/mcp/message` (`cc` is `au`).
+3. Tell the user to enter that URL in the plugin's server URL field in Codex, or to ask their workspace administrator to set it. To change DC, edit the URL and complete OAuth again.
+4. Stop. Make no Catalyst MCP calls until a new session lists the `ZohoMCP_*` meta-tools.
+
 ## Check Current Selection
 
 ```bash
@@ -55,4 +64,5 @@ The status command exits successfully only when exactly one Catalyst regional se
 | More than one enabled installation reported | Several marketplaces provide the plugin | Pass `--plugin-id "<plugin-id>"` |
 | `config.toml is not valid TOML` | The user configuration has a syntax error | Fix the reported line and column; the helper changes nothing until the file parses |
 | `--status` exits non-zero | No regional server, or more than one, is enabled | Run the helper with the chosen DC |
+| Template install shows no regional servers | It has one `zcatalyst` server whose URL the user sets | Follow Template Install; `switch-dc.js` does not apply |
 | Old region still answers | Codex has not restarted | Restart Codex and complete OAuth for the new endpoint |
