@@ -35,10 +35,8 @@
  */
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { execSync } = require('child_process');
-const { effectiveState } = require('../scripts/dc-policy');
 
 // Prerequisite thresholds — bump here when Catalyst raises its minimums.
 const MIN_NODE_CLI2 = [24, 15, 0]; // Node needed by Catalyst CLI 2.x
@@ -190,30 +188,6 @@ function findCatalystMcp(projectRoot) {
     }
   }
   return { found: false };
-}
-
-// Codex overlays enablement for plugin-provided MCP servers from
-// ~/.codex/config.toml. Transport URLs remain immutable in the plugin bundle;
-// only the selected regional server should be enabled in user policy.
-function findCodexDcSelection() {
-  const codexHome = process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
-  const configPath = path.join(codexHome, 'config.toml');
-  let text = '';
-  try {
-    text = fs.readFileSync(configPath, 'utf8');
-  } catch (e) {
-    // Only a missing config.toml means the bundled default (IN) applies; any other read
-    // failure leaves the selected region unknown.
-    if (!e || e.code !== 'ENOENT') {
-      return { state: 'ambiguous', configPath, enabled: [], pluginIds: [], error: 'config.toml could not be read' };
-    }
-  }
-  try {
-    return { configPath, ...effectiveState(text) };
-  } catch (e) {
-    // Unparseable config: do not guess.
-    return { state: 'ambiguous', configPath, enabled: [], pluginIds: [], error: 'config.toml could not be parsed' };
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -581,7 +555,6 @@ function main() {
   // type or the human name signals it. Kept intentionally loose so that a
   // "Production", "prod", or "Live" environment all escalate the warning.
   const isProduction = /prod|live/i.test(`${envType} ${envName}`);
-  const dcSelection = findCodexDcSelection();
 
   const lines = [
     'Catalyst workspace detected (.catalystrc) — the active org/project are read from it:',
@@ -590,9 +563,6 @@ function main() {
     `- Environment: ${envName || 'Development'}${isProduction ? ' (PRODUCTION)' : ''}`,
     domain ? `- Domain: ${domain}` : null,
     timezone ? `- Timezone: ${timezone}` : null,
-    dcSelection.state === 'valid'
-      ? `- Catalyst MCP data center: ${dcSelection.dc} (${dcSelection.url}, server=${dcSelection.server})`
-      : null,
     'Do NOT re-derive these with List_All_Organizations / List_All_Projects. Before MCP resource operations, follow the canonical pre-flight (skills/catalyst-basics/references/preflight.md): confirm the MCP account and CLI agree via CatalystbyZoho_Get_Project_By_Id on this project, then operate. Never assume an org/project that is not in .catalystrc — if .catalystrc is absent, resolve and confirm the project with the user first (see the pre-flight Golden Rule).',
     'Local-first workflow: Catalyst has three environments — Local (this machine, via `catalyst serve`), Development (remote sandbox, the default `catalyst deploy` target), and Production (remote/live, reached only by migrating verified Development changes up). For components you run yourself (Functions, AppSail, Slate), serve and test on Local before deploying to Development, and promote to Production only after Development is verified. Local is coupled to Development: it has no standalone data plane, so Data Store / Stratus / other managed-service calls proxy to the Development environment and act on real Development data. Do not deploy freshly written or changed serve-able code without a local serve + test pass first. Full loop: skills/catalyst-basics/references/project-basics.md -> Environments.',
     'Catalyst MCP operates on LIVE cloud resources: writes, deletes, and schema changes take effect immediately and may be irreversible or incur billing.',
@@ -610,28 +580,17 @@ function main() {
     mcp = { found: false };
   }
   if (mcp.found) {
-    const dcs = [...new Set(mcp.definitions.map((definition) => definition.dc))];
     lines.push(
-      `MCP: ${mcp.definitions.length} Catalyst regional server definition(s) were found via ${mcp.source} .mcp.json (data centers: ${dcs.join(', ')}). Definitions are not proof of enablement, connectivity, or authentication. Effective regional enablement is read from Codex plugin policy in ~/.codex/config.toml. Before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools.`
+      `MCP: ${mcp.definitions.length} Catalyst server definition(s) were found via ${mcp.source} .mcp.json. The plugin declares one server whose URL template is filled with the user's data center when the plugin is activated; the hook cannot read that choice. Definitions are not proof of connectivity or authentication. Before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools.`
     );
   } else {
     lines.push(
-      'MCP: no Catalyst server definition was found in the .mcp.json files this hook can see (project or plugin). This is NOT authoritative — it may be configured in global/user settings. Before any MCP resource operation, confirm the ZohoMCP_* meta-tools are present. If they are absent, load the catalyst-switch-dc skill and guide the user through explicit regional setup.'
+      'MCP: no Catalyst server definition was found in the .mcp.json files this hook can see (project or plugin). This is NOT authoritative — it may be configured in global/user settings. Before any MCP resource operation, confirm the ZohoMCP_* meta-tools are present. If they are absent, load the catalyst-switch-dc skill and guide the user to set their data center URL.'
     );
   }
-  if (dcSelection.state === 'valid') {
-    lines.push(
-      `MCP regional policy is valid: exactly one server is enabled for ${dcSelection.dc} (${dcSelection.url}). This does not prove the current session loaded that server; verify the ZohoMCP_* meta-tools before use.`
-    );
-  } else if (dcSelection.state === 'missing') {
-    lines.push(
-      'MCP REGIONAL BLOCKER: no Catalyst regional server is enabled in Codex plugin policy. Do not call any Catalyst/Zoho MCP tool. Ask the user to explicitly choose a DC, load catalyst-switch-dc, update the policy, and restart Codex.'
-    );
-  } else {
-    lines.push(
-      `MCP REGIONAL BLOCKER: multiple Catalyst regional servers or plugin installations are enabled (${dcSelection.enabled.map((policy) => `${policy.pluginId}/${policy.dc}`).join(', ')}). Do not call any Catalyst/Zoho MCP tool. Resolve to exactly one explicit DC with catalyst-switch-dc, then restart Codex.`
-    );
-  }
+  lines.push(
+    'MCP data center: the endpoint is the URL the user entered for the Catalyst plugin, and the hook cannot read it. Do not infer a data center. If List_All_Organizations returns empty or the wrong org, load the catalyst-switch-dc skill and have the user confirm their data center URL.'
+  );
 
   // Prerequisite check — never let it throw into session startup.
   let issues = [];
@@ -640,16 +599,6 @@ function main() {
   } catch (e) {
     issues = [];
   }
-  if (dcSelection.state !== 'valid') {
-    issues.unshift({
-      level: 'blocker',
-      user: dcSelection.state === 'missing'
-        ? 'No Catalyst MCP data center is selected. Choose US, EU, IN, AU, CA, SA, JP, or UAE with the catalyst-switch-dc skill, then restart Codex.'
-        : 'Multiple Catalyst MCP regional servers are enabled. Use the catalyst-switch-dc skill to select exactly one, then restart Codex.',
-      codex: 'Catalyst MCP regional policy is not valid. Do not invoke ZohoMCP_* tools until the user explicitly selects exactly one DC and restarts Codex.',
-    });
-  }
-
   const statusNotes = statusProjectNotes(statusCache, { projectId, envName, isProduction }, selectionNote);
   lines.push(...statusNotes);
 
@@ -666,10 +615,9 @@ function main() {
 
   // systemMessage is rendered directly to the user (a visible banner), unlike
   // additionalContext which is only seen by the model.
-  const dcLabel = dcSelection.state === 'valid' ? `, MCP DC: ${dcSelection.dc}` : ', MCP DC: NOT SAFELY CONFIGURED';
   const banner = isProduction
-    ? `⚠️  Catalyst: active environment is PRODUCTION (${envName || 'unknown'}${domain ? `, ${domain}` : ''}${dcLabel}). MCP operations run on live resources — writes and deletes take effect immediately and may be irreversible. Confirm each change before it runs.`
-    : `⚠️  Catalyst workspace active — environment: ${envName || 'Development'}${domain ? ` (${domain})` : ''}${dcLabel}. MCP operations run on live cloud resources; deletions are permanent and may incur billing.`;
+    ? `⚠️  Catalyst: active environment is PRODUCTION (${envName || 'unknown'}${domain ? `, ${domain}` : ''}). MCP operations run on live resources — writes and deletes take effect immediately and may be irreversible. Confirm each change before it runs.`
+    : `⚠️  Catalyst workspace active — environment: ${envName || 'Development'}${domain ? ` (${domain})` : ''}. MCP operations run on live cloud resources; deletions are permanent and may incur billing.`;
 
   let systemMessage = banner;
   if (statusNotes.length > 0) systemMessage += '\n' + statusNotes.join('\n');
@@ -702,7 +650,6 @@ if (require.main === module) {
 
 module.exports = {
   findCatalystMcp,
-  findCodexDcSelection,
   parseConfigBins,
   main,
 };

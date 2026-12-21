@@ -21,7 +21,7 @@ Use this reference when the user wants to switch the Catalyst MCP server to a di
 
 ## How Switching Works
 
-The plugin ships one MCP server per data center for Codex and Cursor, defined in `platforms/<tool>/.mcp.json` and named `zcatalyst-<dc>` (`zcatalyst-in`, `zcatalyst-us`, and so on), because those clients do not expand variables in `url`. Codex ships with IN enabled and the other servers disabled. Cursor has no per-server enable flag in the plugin file, so all eight servers are listed and the user must enable only their own DC's server and turn off the rest, or the regional tool sets are duplicated. Switching means turning on the server for the user's DC and turning off the others. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting, and GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
+The plugin ships one MCP server per data center for Cursor, defined in `platforms/cursor/.mcp.json` and named `zcatalyst-<dc>` (`zcatalyst-in`, `zcatalyst-us`, and so on), because Cursor does not expand variables in `url`. Cursor has no per-server enable flag in the plugin file, so all eight servers are listed and the user must enable only their own DC's server and turn off the rest, or the regional tool sets are duplicated. Codex ships one `zcatalyst` server declared as an OpenAI plugin template (`platforms/codex/.mcp.json`) with the URL templates `https://zcatalyst.zohomcp.{dc}/mcp/message` and `https://zcatalyst.zohomcp.com.{cc}/mcp/message`; the user sets the real URL for their DC when activating the plugin. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting, and GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
 
 1. Resolve the DC. Valid values: US, EU, IN, AU, CA, SA, JP, UAE (case-insensitive). If the user did not name one, ask; never infer it from location or a previous session. Reject unsupported values.
 2. State the server name and URL from the table above.
@@ -57,7 +57,7 @@ The single `zcatalyst` server (shown as `catalyst-by-zoho_zcatalyst`) uses `http
 
 ## Codex
 
-Load the `catalyst-switch-dc` skill. It enables exactly one regional server through plugin-scoped policy in `~/.codex/config.toml`. Do not edit the plugin's `.mcp.json`. Restart Codex afterwards so the tool list is rebuilt. If Catalyst was installed from the OpenAI plugin template (`platforms/codex-template/`), there is one `zcatalyst` server and the DC is the URL entered at activation: edit that URL instead and re-authorize.
+Load the `catalyst-switch-dc` skill. The DC is the server URL the user entered for the plugin (it must match a URL template from the table above), so switching means editing that URL in Codex's plugin settings and re-authorizing. Do not edit the plugin's `.mcp.json`. Restart Codex afterwards so the tool list is rebuilt.
 
 ---
 

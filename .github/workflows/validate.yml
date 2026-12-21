@@ -34,5 +34,5 @@ jobs:
           node --check platforms/antigravity/hooks/session-start.cjs
           node --check platforms/antigravity/hooks/pre-tool-guard.mjs
 
-      - name: Codex switch-dc tests
-        run: node --test platforms/codex/scripts/switch-dc.test.js
+      - name: Codex hook script parses
+        run: node --check platforms/codex/hooks/catalyst-context.js

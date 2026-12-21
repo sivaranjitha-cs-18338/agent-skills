@@ -127,8 +127,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/codex.md",
-          "digest": "sha256:242b711933589badb6e4ed5c270ec614b3dc8eef78b01fd9f9c98a9f25b4fad5",
-          "size": 2569
+          "digest": "sha256:575bc68102c5b6bdb017a30276271646a21791d34c937c87f6eb7617239be779",
+          "size": 2314
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
@@ -530,7 +530,7 @@
       "uri": "skill://catalyst-switch-dc/SKILL.md",
       "frontmatter": {
         "name": "catalyst-switch-dc",
-        "description": "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex runs the bundled helper; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'.",
+        "description": "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex sets its server URL from the plugin's URL template; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'.",
         "metadata": {
           "version": "2.0.0"
         }
@@ -538,13 +538,13 @@
       "resources": [
         {
           "uri": "skill://catalyst-switch-dc/SKILL.md",
-          "digest": "sha256:ca937f00c6277a62735bf83fb874d8365572e0d6840b9ff35fdb69d6ea04b49f",
-          "size": 1784
+          "digest": "sha256:d52853420b7ebeb3ff73dfb745a6d006db0800b85d7f20126255ea927930532b",
+          "size": 1772
         },
         {
           "uri": "skill://catalyst-switch-dc/references/codex-switch.md",
-          "digest": "sha256:351544e3436878b041cbbc9682a77e14e84f6bd2cf6f669d19736b3020a4364c",
-          "size": 3303
+          "digest": "sha256:5138413e2323edc333e5ed40cbf4e71f53bb28cef565d0ca2c66862bc3ddcf4a",
+          "size": 2405
         }
       ]
     },
@@ -588,8 +588,8 @@
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
-          "digest": "sha256:273d143e725c557a27f62bfdf5305437be1b4ad37138b756903d8d34f78d89d1",
-          "size": 5487
+          "digest": "sha256:3ecaae4c647801fe9ff6119bb92ef491111fb6e829330e379053acc7156d7de3",
+          "size": 5719
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",

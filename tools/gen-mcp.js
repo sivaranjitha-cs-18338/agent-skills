@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Generates the MCP configs (platforms/claude/.mcp.json for Claude Code: one server driven by
-// userConfig; platforms/<tool>/.mcp.json: one server per Catalyst data center, except Copilot: one server driven by the DC_DOMAIN environment variable) and
-// verifies the DC URLs in dc-switching.md, zoho-mcp.md and the Codex switch-dc script match it.
+// userConfig; platforms/cursor/.mcp.json: one server per Catalyst data center; platforms/copilot: one server
+// driven by the DC_DOMAIN environment variable; platforms/codex: one plugin-template server) and
+// verifies the DC URLs in dc-switching.md and zoho-mcp.md match them.
 // Usage: node tools/gen-mcp.js [--check]
 const fs = require('fs');
 const path = require('path');
@@ -25,8 +26,7 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
 // Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
 // server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
-// does the same with a `variables` entry; Codex and Cursor get one literal server per DC (Codex ships IN
-// enabled, Cursor has no enable flag so the user turns on one); Copilot reads ${DC_DOMAIN} from the environment.
+// does the same with a `variables` entry; Cursor gets one literal server per DC (no enable flag, so the user turns on one); Codex gets one plugin-template server; Copilot reads ${DC_DOMAIN} from the environment.
 const multi = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
@@ -37,20 +37,28 @@ const multi = JSON.stringify(
   2
 ) + '\n';
 
-// Codex: identify the client, and ship only the default DC (IN) enabled.
+// Codex: one OpenAI plugin-template server. Codex cannot expand variables in `url`, so the
+// user supplies the real endpoint at activation; it must match one urlTemplate. `dc` covers
+// the single-label TLDs and `cc` covers com.au. `url` is only an illustrative example.
 const codex = JSON.stringify(
   {
-    mcpServers: Object.fromEntries(
-      DCS.map(([dc, tld], i) => [
-        `zcatalyst-${dc.toLowerCase()}`,
-        {
-          type: 'streamable-http',
-          url: url(tld),
-          http_headers: { 'X-ZMCP-Client': 'codex' },
-          ...(i === 0 ? {} : { enabled: false }),
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+    mcpServers: {
+      zcatalyst: {
+        type: 'streamable-http',
+        url: url('in'),
+        extensions: {
+          'com.openai': {
+            urlTemplates: ['https://zcatalyst.zohomcp.{dc}/mcp/message', 'https://zcatalyst.zohomcp.com.{cc}/mcp/message'],
+            templateHelpUrls: {
+              serverUrlGuide:
+                'https://github.com/catalystbyzoho/agent-skills/blob/main/skills/catalyst-zoho-mcp/references/dc-switching.md',
+            },
+            auth: { type: 'oauth', client: { mode: 'dcr' } },
+          },
         },
-      ])
-    ),
+      },
+    },
   },
   null,
   2
@@ -107,44 +115,7 @@ const copilot = JSON.stringify(
   2
 ) + '\n';
 
-// OpenAI plugin template (trusted developers only): one server, endpoint chosen by the
-// customer at activation. `dc` covers the single-label TLDs; `cc` covers com.au.
-const codexTemplate = JSON.stringify(
-  {
-    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
-    mcpServers: {
-      zcatalyst: {
-        type: 'streamable-http',
-        url: url('in'),
-        extensions: {
-          'com.openai': {
-            urlTemplates: ['https://zcatalyst.zohomcp.{dc}/mcp/message', 'https://zcatalyst.zohomcp.com.{cc}/mcp/message'],
-            templateHelpUrls: {
-              serverUrlGuide:
-                'https://github.com/catalystbyzoho/agent-skills/blob/main/skills/catalyst-zoho-mcp/references/dc-switching.md',
-            },
-            auth: { type: 'oauth', client: { mode: 'dcr' } },
-          },
-        },
-      },
-    },
-  },
-  null,
-  2
-) + '\n';
-
-const codexManifest = JSON.parse(fs.readFileSync(path.join(root, '.codex-plugin/plugin.json'), 'utf8'));
-delete codexManifest.hooks;
-codexManifest.mcpServers = './mcp.json';
-codexManifest.skills = './skills/';
-codexManifest.interface.composerIcon = codexManifest.interface.logo = './assets/catalyst_logo.svg';
-codexManifest.interface.capabilities = ['MCP', 'Read', 'Write'];
-const codexTemplateManifest = JSON.stringify(codexManifest, null, 2) + '\n';
-
 const outputs = {
-  'platforms/codex-template/mcp.json': codexTemplate,
-  'platforms/codex-template/plugin.json': codexTemplateManifest,
-  'platforms/codex-template/assets/catalyst_logo.svg': fs.readFileSync(path.join(root, 'platforms/codex/assets/catalyst_logo.svg'), 'utf8'),
   'mcp_config.json': antigravity,
   // Antigravity loads rules only from rules/AGENTS.md; CATALYST.md stays the source.
   'rules/AGENTS.md': fs.readFileSync(path.join(root, 'CATALYST.md'), 'utf8'),
@@ -181,13 +152,6 @@ if (check) {
   for (const [dc, tld] of DCS) {
     if (!doc.includes(`| ${dc} |`) || !doc.includes(`\`${url(tld)}\``)) {
       console.error(`dc-switching.md is missing or has a wrong URL for ${dc}`);
-      failed = true;
-    }
-  }
-  const codexUrls = require(path.join(root, 'platforms/codex/scripts/switch-dc.js')).DC_URLS;
-  for (const [dc, tld] of DCS) {
-    if (codexUrls[dc] !== url(tld)) {
-      console.error(`platforms/codex/scripts/switch-dc.js has a missing or wrong URL for ${dc}`);
       failed = true;
     }
   }
@@ -231,12 +195,8 @@ if (check) {
       failed = true;
     }
   }
-  if (Object.keys(codexUrls).length !== DCS.length) {
-    console.error('platforms/codex/scripts/switch-dc.js has a different number of DCs');
-    failed = true;
-  }
   if (failed) process.exit(1);
-  console.log('MCP files, Claude userConfig, dc-switching.md, Codex script and skill in sync');
+  console.log('MCP files, Claude userConfig, dc-switching.md, and skill in sync');
 } else {
   for (const [file, content] of Object.entries(outputs)) {
     fs.writeFileSync(path.join(root, file), content);
