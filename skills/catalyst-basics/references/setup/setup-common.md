@@ -35,7 +35,7 @@ Before asking your AI assistant to write Catalyst code, ensure:
 - [ ] `catalyst login --dc <dc> --non-interactive` has been run in your terminal
 - [ ] `catalyst init --org <orgId> -p <projectId> --non-interactive` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
-- [ ] (Optional) Zoho MCP is connected and the `ZohoMCP_*` meta-tools appear in your assistant (the `CatalystbyZoho_*` operations are invoked via `ZohoMCP_executeTool`, not shown as tools)
+- [ ] Zoho MCP is connected and the `ZohoMCP_*` meta-tools appear in your assistant (the `CatalystbyZoho_*` operations are invoked via `ZohoMCP_executeTool`, not shown as tools). This is required for project-mutating work: the readiness gate in `../preflight.md` stops scaffolding and CLI commands until the meta-tools are present
 
 ## Common Errors (all IDEs)
 

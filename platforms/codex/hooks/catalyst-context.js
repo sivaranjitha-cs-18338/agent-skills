@@ -202,7 +202,11 @@ function findCodexDcSelection() {
   try {
     text = fs.readFileSync(configPath, 'utf8');
   } catch (e) {
-    // No config.toml: the bundled default (IN) applies.
+    // Only a missing config.toml means the bundled default (IN) applies; any other read
+    // failure leaves the selected region unknown.
+    if (!e || e.code !== 'ENOENT') {
+      return { state: 'ambiguous', configPath, enabled: [], pluginIds: [], error: 'config.toml could not be read' };
+    }
   }
   try {
     return { configPath, ...effectiveState(text) };

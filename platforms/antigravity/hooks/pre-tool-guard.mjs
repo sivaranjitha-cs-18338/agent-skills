@@ -5,7 +5,7 @@ let input = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', (chunk) => (input += chunk));
 process.stdin.on('end', () => {
-  const risky = /\b(?:catalyst|zcatalyst)\b.*?\b(deploy|[\w-]*:(delete|remove|destroy)|(delete|remove|destroy))\b/i;
+  const risky = /\b(?:catalyst|zcatalyst)\b[\s\S]*?\b(deploy|[\w-]*:(delete|remove|destroy)|(delete|remove|destroy))\b/i;
   let command = '';
   try {
     command = String(JSON.parse(input).toolCall?.args?.CommandLine ?? '');

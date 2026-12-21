@@ -21,7 +21,7 @@ Use this reference when the user wants to switch the Catalyst MCP server to a di
 
 ## How Switching Works
 
-The plugin ships one MCP server per data center for Codex and Cursor, defined in `platforms/<tool>/.mcp.json` and named `zcatalyst-<dc>` (`zcatalyst-in`, `zcatalyst-us`, and so on), because those clients do not expand variables in `url`. **IN is the default.** Switching means turning on the server for the user's DC and turning off the others. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting, and GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
+The plugin ships one MCP server per data center for Codex and Cursor, defined in `platforms/<tool>/.mcp.json` and named `zcatalyst-<dc>` (`zcatalyst-in`, `zcatalyst-us`, and so on), because those clients do not expand variables in `url`. Codex ships with IN enabled and the other servers disabled. Cursor has no per-server enable flag in the plugin file, so all eight servers are listed and the user must enable only their own DC's server and turn off the rest, or the regional tool sets are duplicated. Switching means turning on the server for the user's DC and turning off the others. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting, and GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
 
 1. Resolve the DC. Valid values: US, EU, IN, AU, CA, SA, JP, UAE (case-insensitive). If the user did not name one, ask; never infer it from location or a previous session. Reject unsupported values.
 2. State the server name and URL from the table above.
@@ -46,6 +46,12 @@ Open **Cursor Settings → MCP** (or **Customize → Catalyst By Zoho → MCPs**
 ## GitHub Copilot
 
 The single `zcatalyst` server uses `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. Copilot expands `${DC_DOMAIN}` from the environment, so export it with the DC's domain (`in`, `com` for US, `eu`, `com.au` for AU, `ca`, `sa`, `jp` or `ae` for UAE) before starting Copilot, for example `export DC_DOMAIN=in` in the shell profile. There is no default: if `DC_DOMAIN` is unset the server fails with an invalid URL. Restart Copilot after changing it, then complete OAuth for the new DC.
+
+---
+
+## Antigravity
+
+The single `zcatalyst` server (shown as `catalyst-by-zoho_zcatalyst`) uses `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. `DC_DOMAIN` is a plugin variable with no default, so the plugin stays off until it is set. Open `/plugin`, select Catalyst by Zoho, set `DC_DOMAIN` to the DC's domain (`in`, `com` for US, `eu`, `com.au` for AU, `ca`, `sa`, `jp` or `ae` for UAE), enable the plugin, then restart the session and complete OAuth for the new DC. To switch later, change the same variable.
 
 ---
 

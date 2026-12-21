@@ -25,7 +25,8 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
 // Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
 // server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
-// does the same with a `variables` entry; Codex and Cursor get one literal server per DC; Copilot reads ${DC_DOMAIN} from the environment.
+// does the same with a `variables` entry; Codex and Cursor get one literal server per DC (Codex ships IN
+// enabled, Cursor has no enable flag so the user turns on one); Copilot reads ${DC_DOMAIN} from the environment.
 const multi = JSON.stringify(
   {
     mcpServers: Object.fromEntries(

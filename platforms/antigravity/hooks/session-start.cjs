@@ -62,10 +62,15 @@ function readJsonSafe(p) {
 // (Antigravity's hook cwd is not the workspace).
 const DEADLINE = Date.now() + 7000;
 let probeCwd;
+// Set when a probe was skipped for lack of budget; a skipped probe is not a missing tool.
+let budgetSkipped = false;
 
 function runCmd(cmd, timeoutMs) {
   const remaining = DEADLINE - Date.now();
-  if (remaining < 500) return null;
+  if (remaining < 500) {
+    budgetSkipped = true;
+    return null;
+  }
   try {
     const out = execSync(cmd, {
       cwd: probeCwd,
@@ -283,6 +288,7 @@ function runPrereqChecks(root) {
   // 1. Node.js version (needed to run the CLI). Check the PATH node the CLI
   //    would use, not this hook's runtime.
   const nodeRaw = runCmd('node -v', 6000);
+  if (budgetSkipped) return { issues };
   const nodeMajor = nodeRaw ? parseInt(nodeRaw.replace(/^v/, '').split('.')[0], 10) : null;
   if (nodeRaw === null) {
     issues.push({
@@ -300,11 +306,13 @@ function runPrereqChecks(root) {
 
   // 2. Catalyst CLI presence + version.
   const cliRaw = runCmd('catalyst -v', 6000);
+  if (budgetSkipped) return { issues };
   const cliVer = parseSemver(cliRaw);
   if (cliRaw === null) {
     // Distinguish "not installed" from "installed but the binary won't run"
     // (e.g. a corrupt install) — the fixes differ (install vs. reinstall).
     const cliPath = runCmd(process.platform === 'win32' ? 'where catalyst' : 'command -v catalyst', 4000);
+    if (budgetSkipped) return { issues };
     if (cliPath) {
       const where = cliPath.split('\n')[0];
       issues.push({
@@ -360,14 +368,17 @@ function runPrereqChecks(root) {
     } else if (cliVer) {
       who = runCmd('catalyst whoami 2>&1', 8000);
     }
+    if (budgetSkipped) return { issues };
     // Check the negative signal FIRST: "not logged in" contains the substring
     // "logged in", so a naive positive match would misread a logged-out state.
     const loggedOut = who && /(not\s+logged|please\s+log\s?in|log\s?in\s+required|no\b[^.]*\bcredential|run\s+[^.]*\blogin)/i.test(who);
     if (loggedOut) {
       issues.push({
         level: 'blocker',
-        user: 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> -ni`) before init/deploy/pull.',
-        agent: 'The Catalyst CLI is not authenticated (`catalyst whoami` reports no active session). CLI cloud operations (init, deploy, functions:add, pull) will fail. Guide the user to run `catalyst login` before attempting them; do not emit those commands expecting success.',
+        user: cliVer && cliVer[0] >= 2
+          ? 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> --non-interactive`) before init/deploy/pull.'
+          : 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> -ni`) before init/deploy/pull.',
+        agent: `The Catalyst CLI is not authenticated (\`${cliVer && cliVer[0] >= 2 ? 'catalyst status --json' : 'catalyst whoami'}\` reports no active session). CLI cloud operations (init, deploy, functions:add, pull) will fail. Guide the user to run \`catalyst login\` before attempting them; do not emit those commands expecting success.`,
       });
     }
     // Logged in (e.g. "Logged as: <email>") -> silent; ambiguous/flaky -> no claim.
@@ -382,6 +393,7 @@ function runPrereqChecks(root) {
   const needsAnyRuntime = need.node > 0 || need.java > 0 || need.python > 0;
   // CLI 2.x rejects config:list; its runtime overrides are not read there.
   const cfgBins = needsAnyRuntime && cliVer && cliVer[0] === 1 ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
+  if (budgetSkipped) return { issues };
 
   // A configured bin that is an absolute path but no longer exists is worse
   // than "not configured" — the CLI will try it and fail. Bare-command values
@@ -416,7 +428,7 @@ function runPrereqChecks(root) {
         user: `A component declares java${need.java}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: catalyst config:set ${key}.bin=<path>`,
         agent: `java${need.java} is mapped via CLI config '${key}.bin' to a missing path (${cfg}); serve/execute for that component will fail until corrected.`,
       });
-    } else if (!cfg && runCmd('java -version 2>&1', 6000) === null) {
+    } else if (!cfg && runCmd('java -version 2>&1', 6000) === null && !budgetSkipped) {
       issues.push({
         level: 'warn',
         user: `A component declares java${need.java} but 'java' is not on PATH and no '${key}.bin' override is set. Install a JDK, or run: catalyst config:set ${key}.bin=<path>`,
@@ -436,7 +448,7 @@ function runPrereqChecks(root) {
         user: `A component declares ${pyLabel}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: catalyst config:set ${key}.bin=<path>`,
         agent: `${pyLabel} is mapped via CLI config '${key}.bin' to a missing path (${cfg}); serve/execute for that component will fail until corrected.`,
       });
-    } else if (!cfg && runCmd('python3 --version 2>&1', 6000) === null && runCmd('python --version 2>&1', 6000) === null) {
+    } else if (!cfg && runCmd('python3 --version 2>&1', 6000) === null && runCmd('python --version 2>&1', 6000) === null && !budgetSkipped) {
       issues.push({
         level: 'warn',
         user: `A component declares ${pyLabel} but no 'python3' is on PATH and no '${key}.bin' override is set. Install Python, or run: catalyst config:set ${key}.bin=<path>`,
@@ -450,7 +462,7 @@ function runPrereqChecks(root) {
   // stall session startup.
   if (hasDockerfile) {
     const dockerRaw = runCmd('docker info --format "{{.ServerVersion}}" 2>&1', 5000);
-    if (dockerRaw === null || /error|cannot connect|refused/i.test(dockerRaw)) {
+    if (!budgetSkipped && (dockerRaw === null || /error|cannot connect|refused/i.test(dockerRaw))) {
       issues.push({
         level: 'warn',
         user: 'A custom (Docker) runtime is present but Docker is not running/accessible — start Docker Desktop or the daemon before building/deploying it.',

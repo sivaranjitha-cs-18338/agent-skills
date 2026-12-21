@@ -17,9 +17,19 @@ if (!targetArg) {
 const sourceDir = path.join(root, 'skills');
 const targetDir = path.join(path.resolve(targetArg), 'skills');
 
-const realOf = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
-if (realOf(targetDir) === realOf(sourceDir)) {
-  console.error('The target must be a different repository than this one.');
+// Resolve symlinks on the deepest existing ancestor so a not-yet-created target is still compared correctly.
+const realOf = (p) => {
+  const rest = [];
+  let cur = path.resolve(p);
+  while (!fs.existsSync(cur) && path.dirname(cur) !== cur) {
+    rest.unshift(path.basename(cur));
+    cur = path.dirname(cur);
+  }
+  return path.join(fs.realpathSync(cur), ...rest);
+};
+const overlaps = (a, b) => a === b || a.startsWith(b + path.sep) || b.startsWith(a + path.sep);
+if (overlaps(realOf(targetDir), realOf(sourceDir)) || overlaps(realOf(targetArg), realOf(root))) {
+  console.error('The target must be a different, non-overlapping repository than this one.');
   process.exit(2);
 }
 

@@ -62,7 +62,10 @@ scaffold code or run CLI commands. Guide the user through MCP setup (see
 ### If `.catalystrc` is present (CLI-initialized workspace)
 
 `.catalystrc` is CLI-generated and holds the authoritative local context. Read the **active**
-entries (use `actives.project` / `actives.env` — 1-based `idx` — falling back to the first entry):
+entries, selecting in this order: `defaults.project` / `defaults.env` (the CLI's own default selection),
+then `actives.project` / `actives.env` (1-based `idx`), and only then the first entry. When the selection
+fell back to the first entry and the file holds more than one project or environment, confirm the
+choice with the user before verifying or operating:
 
 | Value | Path in `.catalystrc` |
 |-------|-----------------------|
