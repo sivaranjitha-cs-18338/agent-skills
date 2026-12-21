@@ -123,6 +123,12 @@ function main(argv = process.argv.slice(2)) {
     const updated = updateDcPolicy(text, pluginId, options.dc);
     // Every enabled installation counts: switching one must not leave another on a different DC.
     const after = effectiveState(updated);
+    if (after.state === 'valid' && after.dc !== options.dc) {
+      throw new Error(
+        `Refusing to switch: ${pluginId} would be set to ${options.dc}, but the active Catalyst data center would remain ${after.dc}. ` +
+          'Enable this installation (or disable the one that is active), then run this again.'
+      );
+    }
     if (after.state !== 'valid') {
       const others = after.enabled.map((entry) => `${entry.pluginId}/${entry.dc}`).join(', ');
       throw new Error(

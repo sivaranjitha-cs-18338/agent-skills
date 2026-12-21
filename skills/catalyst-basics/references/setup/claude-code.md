@@ -50,7 +50,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 
 Alternatively, copy `platforms/claude/.mcp.json` from this repo into your project root and replace `${user_config.dc_domain}` in the URL with your data center's domain (for example `in`).
 
-After saving, restart Claude. Confirm MCP is connected by looking for `CatalystbyZoho_*` in the tool list.
+After saving, restart Claude. Confirm MCP is connected by looking for the `ZohoMCP_*` meta-tools in the tool list. `CatalystbyZoho_*` operations are not listed; they are invoked through `ZohoMCP_executeTool`.
 
 ## Pre-flight Checklist
 
@@ -59,7 +59,7 @@ Before asking Claude to write Catalyst code, ensure:
 - [ ] `catalyst login` has been run in your terminal
 - [ ] `catalyst init` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
-- [ ] (Optional) Zoho MCP is connected and `CatalystbyZoho_*` tools appear in Claude
+- [ ] Zoho MCP is connected and the `ZohoMCP_*` meta-tools appear in Claude (required for project-mutating work)
 
 ## Common Errors
 

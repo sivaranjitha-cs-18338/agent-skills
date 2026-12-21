@@ -361,3 +361,24 @@ test('TOML parse errors do not echo configuration contents', () => {
   const dp = require('./dc-policy.js');
   assert.throws(() => dp.effectiveState('api_key = "SECRET123"\nbad = = 1\n'), (e) => !e.message.includes('SECRET123'));
 });
+
+test('refuses to report success when the requested installation is disabled and another stays active', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalyst-dc-disabled-'));
+  const configPath = path.join(dir, 'config.toml');
+  const original = ['[plugins."catalyst-by-zoho@a"]', 'enabled = true', '[plugins."catalyst-by-zoho@b"]', 'enabled = false', ''].join('\n');
+  try {
+    fs.writeFileSync(configPath, original);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [path.join(__dirname, 'switch-dc.js'), 'EU', '--plugin-id', 'catalyst-by-zoho@b', '--config', configPath],
+          { encoding: 'utf8', stdio: 'pipe' }
+        ),
+      /remain/
+    );
+    assert.equal(fs.readFileSync(configPath, 'utf8'), original);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
