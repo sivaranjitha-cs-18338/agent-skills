@@ -20,7 +20,7 @@
           }
         }
       },
-      "headers": {
+      "http_headers": {
         "X-ZMCP-Client": "codex"
       }
     }
