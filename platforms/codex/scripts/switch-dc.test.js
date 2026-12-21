@@ -350,3 +350,14 @@ test('config:list parsing keeps paths that contain spaces', () => {
   const bins = parseConfigBins('node20.bin=C:\\Program Files\\nodejs\\node.exe\njava17.bin=\n');
   assert.deepEqual(bins, { node20: 'C:\\Program Files\\nodejs\\node.exe' });
 });
+
+test('explicitly disabled installations do not fall back to the bundled default', () => {
+  const dp = require('./dc-policy.js');
+  const state = dp.effectiveState('[plugins."catalyst-by-zoho@x"]\nenabled = false\n');
+  assert.equal(state.state, 'missing');
+});
+
+test('TOML parse errors do not echo configuration contents', () => {
+  const dp = require('./dc-policy.js');
+  assert.throws(() => dp.effectiveState('api_key = "SECRET123"\nbad = = 1\n'), (e) => !e.message.includes('SECRET123'));
+});

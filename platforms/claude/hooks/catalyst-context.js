@@ -140,6 +140,13 @@ function gte(a, b) {
 // Only a recognised Catalyst regional host is reported, as a DC label. Anything
 // else (a personal server URL can carry a token, user info or query) is never echoed.
 function dcLabelFromUrl(url) {
+  // The plugin's own config keeps Claude's placeholder on disk; the chosen value reaches
+  // hooks as CLAUDE_PLUGIN_OPTION_DC_DOMAIN when Claude Code exposes it, otherwise the default applies.
+  if (/\$\{user_config\.dc_domain\}/.test(String(url || ''))) {
+    const v = String(process.env.CLAUDE_PLUGIN_OPTION_DC_DOMAIN || 'in').toLowerCase();
+    const labels = { com: 'US', eu: 'EU', in: 'IN', 'com.au': 'AU', ca: 'CA', sa: 'SA', jp: 'JP', ae: 'UAE' };
+    return labels[v] ? `${labels[v]} (from the dc_domain plugin setting)` : 'unrecognised dc_domain setting';
+  }
   try {
     const host = new URL(String(url || '')).hostname.toLowerCase();
     const m = /^(?:zcatalyst|catalyst)\.zohomcp\.(com\.au|com|eu|in|ca|sa|jp|ae)$/.exec(host);
@@ -354,8 +361,8 @@ function runPrereqChecks(root) {
     if (loggedOut) {
       issues.push({
         level: 'blocker',
-        user: 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> -ni`) before init/deploy/pull.',
-        claude: 'The Catalyst CLI is not authenticated (`catalyst whoami` reports no active session). CLI cloud operations (init, deploy, functions:add, pull) will fail. Guide the user to run `catalyst login` before attempting them; do not emit those commands expecting success.',
+        user: 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> ' + (cliVer && cliVer[0] >= 2 ? '--non-interactive' : '-ni') + '`) before init/deploy/pull.',
+        claude: 'The Catalyst CLI is not authenticated (' + (cliVer && cliVer[0] >= 2 ? '`catalyst status --json` reports signed out' : '`catalyst whoami` reports no active session') + '). CLI cloud operations (init, deploy, ' + (cliVer && cliVer[0] >= 2 ? 'functions add' : 'functions:add') + ', pull) will fail. Guide the user to run `catalyst login` before attempting them; do not emit those commands expecting success.',
       });
     }
     // Logged in (e.g. "Logged as: <email>") -> silent; ambiguous/flaky -> no claim.

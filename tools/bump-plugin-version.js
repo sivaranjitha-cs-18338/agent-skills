@@ -13,7 +13,7 @@ const root = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const baseIdx = args.indexOf('--base');
 const baseRef = baseIdx >= 0 ? args[baseIdx + 1] : 'origin/main';
-const level = args.find((a, i) => ['patch', 'minor', 'major'].includes(a) && i !== baseIdx + 1);
+const level = args.find((a, i) => ['patch', 'minor', 'major'].includes(a) && (baseIdx < 0 || i !== baseIdx + 1));
 
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 const versionOf = (text) => (text.match(/^ {2}version: *"([^"]+)"/m) || [])[1];

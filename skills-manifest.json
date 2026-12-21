@@ -77,8 +77,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-basics/SKILL.md",
-          "digest": "sha256:3a5f55d7308d3b6df0f34d19debf4dfd6b90cbdc1aa2087f0ce270d1f05f762c",
-          "size": 7143
+          "digest": "sha256:e375fa1b46422175ce14b6381d8e0de0cd3b0e4fa9b17329cf1bd4b21f42ad9f",
+          "size": 7444
         },
         {
           "uri": "skill://catalyst-basics/references/architecture.md",
@@ -92,13 +92,13 @@
         },
         {
           "uri": "skill://catalyst-basics/references/console-ui-guide.md",
-          "digest": "sha256:fdd88fe09d95b7cfeeba789dc4797a917e58f867acde20f605baf39c679ca887",
-          "size": 4840
+          "digest": "sha256:dc43f4c271a69dfe6c724f88e75c8f766724d2fbf8b32ca95b683cfc77c13ba6",
+          "size": 4865
         },
         {
           "uri": "skill://catalyst-basics/references/preflight.md",
-          "digest": "sha256:3be369ac9080c35da29a1c6235136b6ca49dee5463c6d0b830a9b367ee7ece37",
-          "size": 11232
+          "digest": "sha256:d7f307f0fdd161620901c34117513e2e8d07d7be98d8b42ea78ccf2f18465bdf",
+          "size": 12172
         },
         {
           "uri": "skill://catalyst-basics/references/project-basics.md",
@@ -122,8 +122,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/claude-code.md",
-          "digest": "sha256:ac26ca03f948363e083f240d2108fa34c40233a02830630c698d619a4969bc74",
-          "size": 2624
+          "digest": "sha256:d13c917292d6e6a411dfa0f2b7e1a46e4de4fae9c1533abdce0d20da35abd3d1",
+          "size": 2649
         },
         {
           "uri": "skill://catalyst-basics/references/setup/codex.md",
@@ -132,13 +132,13 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
-          "digest": "sha256:9e6d991412f1f657c526b86bdc89c54b3d5e5d1fe18015de80e6f1328e6cc6f4",
-          "size": 2394
+          "digest": "sha256:e52fc809f7d3e0c740a250af1c80e72eca3f4640e83bd8bdd35786944c0ac3b4",
+          "size": 2413
         },
         {
           "uri": "skill://catalyst-basics/references/setup/github-copilot.md",
-          "digest": "sha256:1adacb8ee342836d4f45db04e663856f69da35958db1605f95fac8ffedf3ef63",
-          "size": 2635
+          "digest": "sha256:ca6b7aea585cc96dc5311659616685bd2fb289e270aab2ba52d1e6ecfea6f851",
+          "size": 2628
         },
         {
           "uri": "skill://catalyst-basics/references/setup/setup-common.md",
@@ -147,8 +147,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/vscode.md",
-          "digest": "sha256:90155d06f6173139b7e2ebc6aa6b11ea3215b5ccefbd18b3f66120fc8174632a",
-          "size": 2176
+          "digest": "sha256:dad475263c21074481d5886979ec85176813a31a95a875b3d4c0f997b1fe4aeb",
+          "size": 2168
         }
       ]
     },
@@ -158,14 +158,14 @@
         "name": "catalyst-by-zoho",
         "description": "Expert coding assistant for Catalyst by Zoho — Zoho's full-stack cloud platform. Use for any question about Catalyst services, CLI, SDKs, architecture, pricing, or Zoho MCP tool-based infrastructure management.",
         "metadata": {
-          "version": "2.3.1"
+          "version": "2.4.0"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-by-zoho/SKILL.md",
-          "digest": "sha256:e53f230bbc8c285306714a0a281fe81ce3b3a2392b2a38467d74e74747e35862",
-          "size": 16819
+          "digest": "sha256:be06966517476f7f4b06c7a6896d084ad726896ee36803be634cb310d328b60a",
+          "size": 17014
         },
         {
           "uri": "skill://catalyst-by-zoho/references/skill-feedback.md",
@@ -538,8 +538,13 @@
       "resources": [
         {
           "uri": "skill://catalyst-switch-dc/SKILL.md",
-          "digest": "sha256:ac5bf9dfd6a8889093908f5e1c21cb282d1aa79e85f31de7c6db4734de273eb4",
-          "size": 4120
+          "digest": "sha256:ca937f00c6277a62735bf83fb874d8365572e0d6840b9ff35fdb69d6ea04b49f",
+          "size": 1784
+        },
+        {
+          "uri": "skill://catalyst-switch-dc/references/codex-switch.md",
+          "digest": "sha256:351544e3436878b041cbbc9682a77e14e84f6bd2cf6f669d19736b3020a4364c",
+          "size": 3303
         }
       ]
     },
@@ -578,8 +583,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-zoho-mcp/SKILL.md",
-          "digest": "sha256:774a589d96723b4b1b790dc0e8bacff1d5cc5d21b009bbb8ee0e3acc5173d194",
-          "size": 3649
+          "digest": "sha256:a45f34e0c614fb933a51b2f14adf40857e2d1adc483e7a91b296dbedaeafe80a",
+          "size": 3755
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",

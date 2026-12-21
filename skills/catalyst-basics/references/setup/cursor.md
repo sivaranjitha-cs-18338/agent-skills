@@ -50,7 +50,7 @@ Create or edit `.cursor/mcp.json` in your project root:
 
 Alternatively, configure globally via **Cursor Settings → MCP → Add Server** and paste the URL.
 
-After saving, restart Cursor. Confirm MCP is active by checking **Cursor Settings → MCP** for a green status indicator next to `catalyst-by-zoho`.
+After saving, restart Cursor. Confirm MCP is active by checking **Cursor Settings → MCP** for a green status indicator next to `zcatalyst-<dc>` (the DC you enabled).
 
 ## Pre-flight Checklist
 

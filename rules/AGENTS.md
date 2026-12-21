@@ -12,12 +12,7 @@
 - Leverage Catalyst services for serverless compute, relational data storage, object storage, AI/ML, and workflow orchestration.
 - When Zoho MCP tools (`CatalystbyZoho_*`) are available in your tool list, use them for infrastructure operations (create tables, query data, manage buckets/cache) instead of asking the user to do it manually in the console.
 - **MCP connect/fallback (Antigravity and other clients exposing meta-tools):** the visible tools may be `ZohoMCP_*` (`getSchema`, `executeTool`, `listTools`, `getFeatures`); `CatalystbyZoho_*` names are passed as `tool_name` to `ZohoMCP_executeTool`. For resource operations, or when a `catalyst` CLI command fails, call `ZohoMCP_listTools` once — this triggers the one-time Zoho login if the server isn't authorized yet. Don't conclude MCP is unavailable, or print manual setup steps, before trying it.
-- **Mandatory MCP pre-flight — Org → Project → Verify → Operate:**
-  1. `List_All_Organizations` → get org `id` (if multiple orgs, ask the user which one)
-  2. `List_All_Projects` (with `Catalyst-org` header) → get project `id` (if multiple projects, ask the user)
-  3. `List_All_Tables` → verify access works before any write operations
-  4. Only then proceed with create/update operations
-- If `.catalystrc` exists locally, read it first for the authoritative `project_id` and `env_id`, then cross-check with the MCP calls above.
+- **Mandatory MCP pre-flight:** follow the readiness gate in `skills/catalyst-basics/references/preflight.md` before any MCP operation. With a `.catalystrc`, reconcile it with `Get_Project_By_Id`. Without one, list organizations and projects, always confirm the org and project with the user (even when only one exists), then run `List_All_Tables` to verify access before any write.
 - Always default to `"Development"` environment unless the user explicitly requests production.
 - If `List_All_Tables` returns `PERMISSION_NEEDED`, ask the user for the correct project ID from their Catalyst console URL (format: `.../project/<project_id>/...`).
 - If the user asks to create tables, query data, manage cache, or set up infrastructure — use MCP tools directly instead of asking them to go to the console.

@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Generates the MCP configs (platforms/claude/.mcp.json for Claude Code: one server driven by
 // userConfig; platforms/<tool>/.mcp.json: one server per Catalyst data center, except Copilot: one server driven by the DC_DOMAIN environment variable) and
-// verifies the DC URLs in dc-switching.md, the Codex switch-dc script and the
-// catalyst-switch-dc skill match it.
+// verifies the DC URLs in dc-switching.md, zoho-mcp.md and the Codex switch-dc script match it.
 // Usage: node tools/gen-mcp.js [--check]
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +25,7 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
 // Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
 // server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
-// does the same with a `variables` entry; Codex and Cursor/Copilot get one literal server per DC.
+// does the same with a `variables` entry; Codex and Cursor get one literal server per DC; Copilot reads ${DC_DOMAIN} from the environment.
 const multi = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
@@ -148,21 +147,16 @@ if (check) {
     }
   }
   const codexUrls = require(path.join(root, 'platforms/codex/scripts/switch-dc.js')).DC_URLS;
-  const skill = fs.readFileSync(path.join(root, 'skills/catalyst-switch-dc/SKILL.md'), 'utf8');
   for (const [dc, tld] of DCS) {
     if (codexUrls[dc] !== url(tld)) {
       console.error(`platforms/codex/scripts/switch-dc.js has a missing or wrong URL for ${dc}`);
-      failed = true;
-    }
-    if (!skill.includes(`| ${dc} |`) || !skill.includes(`\`${url(tld)}\``)) {
-      console.error(`skills/catalyst-switch-dc/SKILL.md is missing or has a wrong URL for ${dc}`);
       failed = true;
     }
   }
   // The docs list DCs in the docs-site order (not IN first); a swapped row must fail.
   const DOC_ORDER = ['US', 'EU', 'IN', 'AU', 'CA', 'SA', 'JP', 'UAE'];
   const zohoMcp = fs.readFileSync(path.join(root, 'skills/catalyst-zoho-mcp/references/zoho-mcp.md'), 'utf8');
-  for (const [label, text] of [['dc-switching.md', doc], ['catalyst-switch-dc/SKILL.md', skill], ['zoho-mcp.md', zohoMcp]]) {
+  for (const [label, text] of [['dc-switching.md', doc], ['zoho-mcp.md', zohoMcp]]) {
     const rows = text.split('\n').map((l) => l.trim()).map((l) => /^\| (IN|US|EU|AU|CA|SA|JP|UAE) \|/.exec(l)).filter(Boolean).map((m) => m[1]);
     if (rows.join(',') !== DOC_ORDER.join(',')) {
       console.error(`${label} DC table rows must be ${DOC_ORDER.join(', ')} (found ${rows.join(', ') || 'none'})`);
@@ -182,7 +176,7 @@ if (check) {
     failed = true;
   }
   const marketplaceFiles = ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.github/plugin/marketplace.json'];
-  const pluginFiles = ['.antigravity-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'plugin.json'];
+  const pluginFiles = ['.antigravity-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', '.github/plugin/plugin.json'];
   const source = JSON.parse(fs.readFileSync(path.join(root, 'manifest.source.json'), 'utf8'));
   for (const f of marketplaceFiles) {
     const m = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));

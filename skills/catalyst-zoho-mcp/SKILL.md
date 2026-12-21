@@ -28,7 +28,7 @@ metadata:
 
 3. **Pre-flight sequence** — In order:
    - **Confirm DC first.** Wrong DC = empty org list. Use `/catalyst-by-zoho:switch-dc` to switch data centers if `CatalystbyZoho_List_All_Organizations` returns empty or the wrong org.
-   - Run `CatalystbyZoho_List_All_Organizations` → `CatalystbyZoho_List_All_Projects` (via `ZohoMCP_executeTool`) and confirm the org and project with the user before any other MCP tool call, even when only one exists.
+   - Follow the readiness gate in `../catalyst-basics/references/preflight.md` before any other MCP tool call: when `.catalystrc` exists, reconcile it with `CatalystbyZoho_Get_Project_By_Id`; otherwise list organizations and projects (via `ZohoMCP_executeTool`) and confirm the choice with the user, even when only one exists.
 4. **Load `references/zoho-mcp.md`** — for the full tool catalog, execution flow, and common error fixes.
 5. **If the query involves DataStore** (create table, add columns, query data) — also load `references/mcp-datastore.md`.
 6. **Answer** — Call the appropriate `CatalystbyZoho_*` operation through `ZohoMCP_executeTool`. Show the user what tool was called and what it returned.

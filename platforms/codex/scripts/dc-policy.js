@@ -36,7 +36,10 @@ function parseToml(text, what) {
   try {
     return parse(text);
   } catch (error) {
-    throw new Error(`${what} is not valid TOML: ${error.message}`);
+    // The parser's message quotes neighbouring source lines, which may hold secrets: keep only its first line.
+    const where = [error.line && `line ${error.line}`, error.column && `column ${error.column}`].filter(Boolean).join(', ');
+    const reason = String(error.message || '').split('\n')[0];
+    throw new Error(`${what} is not valid TOML: ${reason}${where ? ` (${where})` : ''}`);
   }
 }
 
@@ -110,7 +113,10 @@ function effectiveState(configText, options = {}) {
   const config = configText ? parseToml(configText, 'config.toml') : {};
   const defaults = bundledDefaults(options.bundledPath);
   let installations = activeInstallations(config);
-  if (installations.length === 0) installations = [null];
+  // The bundled default applies only when no installation of this plugin is recorded;
+  // installations that are all explicitly disabled leave no enabled data center.
+  const recorded = Object.keys(isObject(config.plugins) ? config.plugins : {}).some((id) => id.startsWith(`${PLUGIN_NAME}@`));
+  if (installations.length === 0 && !recorded) installations = [null];
 
   const enabled = [];
   for (const pluginId of installations) {

@@ -2,7 +2,7 @@
 name: catalyst-by-zoho
 description: "Expert coding assistant for Catalyst by Zoho — Zoho's full-stack cloud platform. Use for any question about Catalyst services, CLI, SDKs, architecture, pricing, or Zoho MCP tool-based infrastructure management."
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # Catalyst by Zoho — Skill Index
@@ -25,7 +25,7 @@ This is the routing layer. Load the most specific matching skill — do not answ
 
 ## How It Works
 
-1. **Pre-flight** — Check that `.catalystrc` and `catalyst.json` exist. If missing, use MCP to get org/project IDs and run `catalyst init --org <orgId> -p <projectId> -ni`. Never use interactive `catalyst init`.
+1. **Pre-flight** — Before project-mutating work, load `catalyst-basics` `references/preflight.md` and follow it. Then check that `.catalystrc` and `catalyst.json` exist; if missing, run `catalyst init` non-interactively with the confirmed org and project IDs. Never use interactive `catalyst init`.
 2. **MCP check** — Look for `CatalystbyZoho_*` tools. If available, use MCP to fetch org/project IDs instead of asking the user.
 3. **Route** — Match the query to the most specific service in the routing table below.
 4. **Load lazily** — Read ONLY the single reference file needed for the current step. Do NOT preload multiple skills upfront. For "build an app" requests: (a) assume **Slate frontend + AIO function** unless the user says backend-only, (b) sketch the architecture briefly and confirm with the user before building, (c) then load one reference file per service as you write each part — `catalyst-slate` for the frontend, `catalyst-functions` for the backend.
@@ -128,6 +128,7 @@ New to Catalyst? Here's what each service does in one line:
 | SmartBrowz — headless browser, Puppeteer, Playwright, Selenium, Browser Logic, PDF generation, screenshot, Browser Grid, Dataverse | `catalyst-smartbrowz` |
 | Job Scheduling — job pools, immediate/background jobs, crons (Periodic/OneTime/Calendar/CronExpression), `submitJob`, `createCron`, retries | `catalyst-job-scheduling` |
 | Zoho MCP — MCP setup, `CatalystbyZoho_*` tools, infra-as-conversation | `catalyst-zoho-mcp` |
+| Switch the regional MCP data center — wrong DC, empty org list, change region | `catalyst-switch-dc` |
 | Skill gave wrong or outdated guidance — user reporting an error | load `references/skill-feedback.md` |
 
 ---

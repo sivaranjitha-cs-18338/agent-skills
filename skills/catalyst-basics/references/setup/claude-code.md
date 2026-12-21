@@ -67,4 +67,4 @@ Before asking Claude to write Catalyst code, ensure:
 |-------|-------|-----|
 | Claude writes files without a project | `.catalystrc` or `catalyst.json` missing | Run `catalyst login` then `catalyst init` |
 | MCP tools not appearing | MCP config not saved or Claude not restarted | Save config and fully restart Claude |
-| Wrong project context | Multiple projects in `.catalystrc` | Run `catalyst project:use <project-name>` first |
+| Wrong project context | Multiple projects in `.catalystrc` | Run `catalyst project use <project-name>` first (CLI 1.x: `project:use`) |

@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/version-2.2.0-E42527" alt="Version 2.2.0">
   <img src="https://img.shields.io/badge/skills-20-1f1f1f" alt="20 skills">
   <img src="https://img.shields.io/badge/license-Apache%202.0-1f1f1f" alt="Apache 2.0 license">
-  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Cursor%20·%20Copilot%20·%20Windsurf-1f1f1f" alt="Works with Claude Code, Cursor, Copilot and Windsurf">
+  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20·%20Codex%20·%20Cursor%20·%20Copilot%20·%20Antigravity%20·%20Windsurf-1f1f1f" alt="Works with Claude Code, Codex, Cursor, Copilot, Antigravity and Windsurf">
 </p>
 
 ```bash
@@ -66,7 +66,7 @@ Circuits (workflows), Pipelines (CI/CD), ConvoKraft (chatbots), Logs, APM, Alert
 
 ### Option 1: Agent Skills CLI
 
-Install with a single command. It works with Cursor, Claude Code, Copilot, Windsurf, and any other Agent Skills-compatible tool:
+Install with a single command. It works with Cursor, Claude Code, Codex, Copilot, Windsurf, and any other Agent Skills-compatible tool:
 
 ```bash
 npx skills add catalystbyzoho/agent-skills
@@ -99,7 +99,7 @@ The CLI automatically detects which AI tools you have configured and installs th
    2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it
    3. Under **Connections**, set authorization to **"On Demand"**
    4. Copy your MCP server URL (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
-   5. Add the URL to your tool's MCP config (the shipped `.mcp.json` already points to the regional Catalyst servers; use this only for a custom server)
+   5. Add the URL to your tool's MCP config (the plugin already ships Catalyst's regional MCP servers; use this only for a custom server)
 
    > For full details and verification steps, see the [Zoho MCP setup section](#zoho-mcp-setup-recommended-all-tools) below.
 
@@ -143,7 +143,7 @@ The plugin installs disabled until you open `/plugin`, turn it on and enter `DC_
 copilot plugin marketplace add catalystbyzoho/agent-skills
 copilot plugin install catalyst-by-zoho@catalyst-by-zoho
 ```
-Copilot's marketplace add takes no git ref, so this install follows the repository default branch. `catalyst agents install` pins the other tools to `v2.2.0` and warns that Copilot cannot.
+Copilot's marketplace add takes no git ref, so this install follows the repository default branch.
 The Copilot plugin has one `zcatalyst` MCP server whose host comes from the `DC_DOMAIN` environment variable. Export it before starting Copilot, for example `export DC_DOMAIN=in` (`com` US, `eu`, `com.au`, `ca`, `sa`, `jp`, `ae`). There is no default, and the server fails to start if it is unset.
 
 **Or, skills only (manual):**
@@ -195,7 +195,7 @@ To let the AI manage Catalyst infrastructure (create tables, query data, manage 
 2. Add **"Catalyst by Zoho"** tools to the server
 3. Enable **"On Demand"** authorization (not "Authorization via Connection")
 4. Copy your MCP server URL: go to the **Connect tab** → **Server URL** field (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
-5. Add it to your tool's MCP config (the shipped `.mcp.json` already points to the regional Catalyst servers; use this only for a custom server)
+5. Add it to your tool's MCP config (the plugin already ships Catalyst's regional MCP servers; use this only for a custom server)
 
 > **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. GitHub Copilot also ships one `zcatalyst` server, with its host taken from the `DC_DOMAIN` environment variable (export it before starting Copilot). Codex and Cursor ship one `zcatalyst-<dc>` server per data center (`zcatalyst-in` is the default) because they do not expand variables in the server URL; enable the one for your DC and disable the others. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 

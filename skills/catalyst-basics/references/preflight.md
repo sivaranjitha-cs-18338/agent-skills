@@ -17,7 +17,7 @@
 A mismatch — MCP authorized against org A while `.catalystrc` targets org B — silently sends
 operations to the wrong place; this gate catches it up front.
 
-> **🔒 GOLDEN RULE — NEVER ASSUME THE ORG OR PROJECT.** The org and project must always be
+> **GOLDEN RULE — NEVER ASSUME THE ORG OR PROJECT.** The org and project must always be
 > *resolved from an authoritative source* (`.catalystrc`, or an MCP list the user has confirmed) —
 > never guessed, never inferred from the directory name, a previous session, a similarly named
 > project, or "the only one that showed up." **A single org or a single project in the MCP list is
@@ -74,10 +74,10 @@ entries (use `actives.project` / `actives.env` — 1-based `idx` — falling bac
 **Then reconcile with MCP** — call the get-project-by-id tool (`CatalystbyZoho_Get_Project_By_Id`)
 with the project ID and org read from `.catalystrc`:
 
-- ✅ **Returns the project** → the CLI and the MCP account agree. Context is ready; use this
+- **Returns the project** → the CLI and the MCP account agree. Context is ready; use this
   org/project as the baseline for the whole session. Do **not** additionally run
   `List_All_Organizations` / `List_All_Projects` just to establish context.
-- ❌ **Not found / `PERMISSION_NEEDED`** → the MCP-connected account cannot see the org/project the
+- **Not found / `PERMISSION_NEEDED`** → the MCP-connected account cannot see the org/project the
   CLI is configured for. **STOP and surface it to the user** — state the org ID and project ID from
   `.catalystrc` and explain the MCP connection is on a different org/account/DC. Ask them to either
   reconnect MCP to the matching org (see `../../catalyst-zoho-mcp/references/dc-switching.md`) or
@@ -166,10 +166,20 @@ and they hand off cleanly:
 ## Why there is no separate AI-managed cache
 
 `.catalystrc` **is** the cache of org/project context, and it is owned by the CLI: it is written by
-`catalyst init … -ni` and refreshed by `catalyst init --force -ni`, `catalyst project use … --non-interactive`, and org/env
+`catalyst init … --non-interactive` and refreshed by `catalyst init --force --non-interactive`, `catalyst project use … --non-interactive`, and org/env
 switches. Because the CLI regenerates it, there is nothing for the AI to invalidate — and no risk of
 a stale hand-maintained copy drifting after an org switch, project deletion, credential change, or DC
 change. Step 1's `Get_Project_By_Id` reconciliation is the per-session freshness check: if
 `.catalystrc` points at something the MCP account can no longer reach, that call fails and forces
 reconciliation. Do **not** introduce a separate cache file (e.g. `.catalyst-ai.json`) — it would
 reintroduce exactly the invalidation problem that using `.catalystrc` avoids.
+
+## Common Errors
+
+| Error | Cause | Fix |
+|-------|-------|-----|
+| `Get_Project_By_Id` returns not found | The MCP account is on a different org, account or DC than `.catalystrc` | Stop and tell the user the org and project IDs; reconnect MCP to the matching org or re-init the CLI |
+| `PERMISSION_NEEDED` on `Get_Project_By_Id` | The MCP account cannot see that project | Ask the user to authorize the right account; do not fall back to listing projects |
+| `List_All_Organizations` returns an empty list | MCP is connected to the wrong data center | Switch the data center (see `catalyst-switch-dc`) and retry |
+| No `ZohoMCP_*` meta-tools in the tool list | MCP is not connected or not authorized | Load `catalyst-zoho-mcp` and finish setup before any MCP call |
+| `.catalystrc` is missing or malformed | The project was never initialized | Run `catalyst init` non-interactively with the confirmed org and project IDs |

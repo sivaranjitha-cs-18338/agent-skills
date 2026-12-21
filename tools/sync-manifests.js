@@ -14,7 +14,7 @@ const targets = {
   '.cursor-plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
   '.antigravity-plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
   '.codex-plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
-  'plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
+  '.github/plugin/plugin.json': (m) => Object.assign(m, pick(['version', 'description', 'license', 'homepage', 'repository'])),
   '.github/plugin/marketplace.json': (m) => {
     m.metadata.version = src.version;
     m.plugins.forEach((p) => { p.version = src.version; });

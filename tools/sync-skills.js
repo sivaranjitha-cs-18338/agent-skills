@@ -17,6 +17,12 @@ if (!targetArg) {
 const sourceDir = path.join(root, 'skills');
 const targetDir = path.join(path.resolve(targetArg), 'skills');
 
+const realOf = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+if (realOf(targetDir) === realOf(sourceDir)) {
+  console.error('The target must be a different repository than this one.');
+  process.exit(2);
+}
+
 function list(dir, base = dir) {
   if (!fs.existsSync(dir)) return new Map();
   const files = new Map();

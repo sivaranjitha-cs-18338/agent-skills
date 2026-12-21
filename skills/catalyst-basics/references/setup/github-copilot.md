@@ -49,7 +49,7 @@ Create `.vscode/mcp.json` in your workspace root:
 
 Alternatively, configure globally via **VS Code Settings → MCP** (search "MCP" in Settings UI).
 
-After saving, VS Code will prompt you to start the MCP server. Accept. Confirm it's running via **View → Output → MCP Server: catalyst-by-zoho**.
+After saving, VS Code will prompt you to start the MCP server. Accept. Confirm it's running via **View → Output → MCP Server: zcatalyst**.
 
 ## Pre-flight Checklist
 

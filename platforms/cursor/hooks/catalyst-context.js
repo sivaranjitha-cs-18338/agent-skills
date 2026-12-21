@@ -383,8 +383,8 @@ function runPrereqChecks(root) {
     if (loggedOut) {
       issues.push({
         level: 'blocker',
-        user: 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> -ni`) before init/deploy/pull.',
-        agent: 'The Catalyst CLI is not authenticated (`catalyst whoami` reports no active session). CLI cloud operations (init, deploy, functions:add, pull) will fail. Guide the user to run `catalyst login` before attempting them; do not emit those commands expecting success.',
+        user: 'Catalyst CLI is not logged in — run `catalyst login` (or `catalyst login --dc <dc> ' + (cliVer && cliVer[0] >= 2 ? '--non-interactive' : '-ni') + '`) before init/deploy/pull.',
+        agent: 'The Catalyst CLI is not authenticated (' + (cliVer && cliVer[0] >= 2 ? '`catalyst status --json` reports signed out' : '`catalyst whoami` reports no active session') + '). CLI cloud operations (init, deploy, ' + (cliVer && cliVer[0] >= 2 ? 'functions add' : 'functions:add') + ', pull) will fail. Guide the user to run `catalyst login` before attempting them; do not emit those commands expecting success.',
       });
     }
     // Logged in (e.g. "Logged as: <email>") -> silent; ambiguous/flaky -> no claim.

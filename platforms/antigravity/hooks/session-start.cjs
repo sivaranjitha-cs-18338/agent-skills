@@ -58,10 +58,18 @@ function readJsonSafe(p) {
 // Run a shell command and return trimmed output, or null if it is not found /
 // fails. Tools that print to stderr (java, some pythons) should redirect with
 // `2>&1` in the command string. Always timeout-bounded so nothing hangs startup.
+// Probes share one deadline below the hook's 10 s timeout, and run in the workspace
+// (Antigravity's hook cwd is not the workspace).
+const DEADLINE = Date.now() + 7000;
+let probeCwd;
+
 function runCmd(cmd, timeoutMs) {
+  const remaining = DEADLINE - Date.now();
+  if (remaining < 500) return null;
   try {
     const out = execSync(cmd, {
-      timeout: timeoutMs,
+      cwd: probeCwd,
+      timeout: Math.min(timeoutMs, remaining),
       stdio: ['ignore', 'pipe', 'pipe'],
       encoding: 'utf8',
       windowsHide: true,
@@ -481,6 +489,7 @@ function main() {
   if (!rc) return; // malformed rc — don't guess, stay silent
 
   const projectRoot = path.dirname(rcPath);
+  probeCwd = projectRoot;
 
   const projects = (Array.isArray(rc.projects) ? rc.projects : []).filter((p) => p && typeof p === 'object');
   if (projects.length === 0) return;
