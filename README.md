@@ -212,6 +212,8 @@ See `skills/catalyst-zoho-mcp/references/zoho-mcp.md` for detailed setup and ver
 
 We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
+Maintainers releasing to the five plugin directories should follow [PUBLISHING.md](PUBLISHING.md).
+
 ## About CATALYST.md
 
 `CATALYST.md` at the repo root is a **lightweight MCP routing stub**. It contains only
