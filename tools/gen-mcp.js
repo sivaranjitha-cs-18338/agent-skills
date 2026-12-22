@@ -24,8 +24,8 @@ const DCS = [
 
 const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
-// Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
-// server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
+// Claude Code expands ${VAR:-default} in MCP server config, so it gets one
+// server whose host is ${DC_DOMAIN:-in} (default IN). Antigravity
 // does the same with a `variables` entry; Cursor gets one server whose host is ${DC_DOMAIN:-in}; Codex gets one plugin-template server; Copilot reads ${DC_DOMAIN} from the environment.
 // Codex: one OpenAI plugin-template server. Codex cannot expand variables in `url`, so the
 // user supplies the real endpoint at activation; it must match one urlTemplate. `dc` covers
@@ -59,7 +59,7 @@ const single = JSON.stringify(
     mcpServers: {
       zcatalyst: {
         type: 'streamable-http',
-        url: url('${user_config.dc_domain}'),
+        url: url('${DC_DOMAIN:-in}'),
       },
     },
   },
@@ -139,19 +139,7 @@ if (check) {
       failed = true;
     }
   }
-  const claude = JSON.parse(fs.readFileSync(path.join(root, '.claude-plugin/plugin.json'), 'utf8'));
-  const opt = claude.userConfig && claude.userConfig.dc_domain;
   const tlds = DCS.map(([, tld]) => tld);
-  if (!opt || opt.default !== tlds[0]) {
-    console.error('.claude-plugin/plugin.json userConfig.dc_domain must exist and default to the IN domain');
-    failed = true;
-  }
-  for (const tld of tlds) {
-    if (!opt || !opt.description.includes(`${tld} (`)) {
-      console.error(`userConfig.dc_domain description does not list the ${tld} domain`);
-      failed = true;
-    }
-  }
   const doc = fs.readFileSync(path.join(root, 'skills/catalyst-zoho-mcp/references/dc-switching.md'), 'utf8');
   for (const [dc, tld] of DCS) {
     if (!doc.includes(`| ${dc} |`) || !doc.includes(`\`${url(tld)}\``)) {

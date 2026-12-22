@@ -8,7 +8,7 @@ metadata:
 ## How It Works
 
 1. **Check the client first.** The Codex procedure applies to Codex only. In Claude Code, Cursor, GitHub Copilot, or Antigravity, never run `codex` commands or touch `~/.codex/`.
-2. **Not in Codex** - load `../catalyst-zoho-mcp/references/dc-switching.md` for the DC table and the steps for the current client. Cursor, Claude Code, GitHub Copilot and Antigravity ship one `zcatalyst` server driven by the `dc_domain` setting or the `DC_DOMAIN` variable. Cursor defaults `DC_DOMAIN` to `in` through `${DC_DOMAIN:-in}`. Prefer the client's `switch-dc` command when it has one.
+2. **Not in Codex** - load `../catalyst-zoho-mcp/references/dc-switching.md` for the DC table and the steps for the current client. Cursor, Claude Code, GitHub Copilot and Antigravity ship one `zcatalyst` server driven by the `DC_DOMAIN` variable. Claude Code and Cursor default `DC_DOMAIN` to `in` through `${DC_DOMAIN:-in}`. Prefer the client's `switch-dc` command when it has one.
 3. **In Codex** - load `references/codex-switch.md` and follow it exactly.
 4. **Never infer a DC** from the user's location, project name or earlier session; require an explicit choice of `US`, `EU`, `IN`, `AU`, `CA`, `SA`, `JP` or `UAE`, and show the endpoint before applying it.
 

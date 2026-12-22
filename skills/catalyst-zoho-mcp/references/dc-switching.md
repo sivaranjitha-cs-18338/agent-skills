@@ -21,7 +21,7 @@ Use this reference when the user wants to switch the Catalyst MCP server to a di
 
 ## How Switching Works
 
-Cursor ships one `zcatalyst` server in `platforms/cursor/.mcp.json` whose host is `https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/mcp/message` (IN when `DC_DOMAIN` is unset). Codex ships one `zcatalyst` server declared as an OpenAI plugin template (`platforms/codex/.mcp.json`) with the URL templates `https://zcatalyst.zohomcp.{dc}/mcp/message` and `https://zcatalyst.zohomcp.com.{cc}/mcp/message`; the user sets the real URL for their DC when activating the plugin. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting, GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable, and Antigravity ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` plugin variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
+Cursor ships one `zcatalyst` server in `platforms/cursor/.mcp.json` whose host is `https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/mcp/message` (IN when `DC_DOMAIN` is unset). Codex ships one `zcatalyst` server declared as an OpenAI plugin template (`platforms/codex/.mcp.json`) with the URL templates `https://zcatalyst.zohomcp.{dc}/mcp/message` and `https://zcatalyst.zohomcp.com.{cc}/mcp/message`; the user sets the real URL for their DC when activating the plugin. Claude Code ships one `zcatalyst` server whose host is `${DC_DOMAIN:-in}`, read from the environment, GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable, and Antigravity ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` plugin variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
 
 1. Resolve the DC. Valid values: US, EU, IN, AU, CA, SA, JP, UAE (case-insensitive). If the user did not name one, ask; never infer it from location or a previous session. Reject unsupported values.
 2. State the server name and URL from the table above.
@@ -33,7 +33,7 @@ Cursor ships one `zcatalyst` server in `platforms/cursor/.mcp.json` whose host i
 
 ## Claude Code
 
-Open `/config` (or the plugin's settings from `/plugin`) and set **Catalyst data center** (`dc_domain`) to the DC's domain: `in`, `com` (US), `eu`, `com.au` (AU), `ca`, `sa`, `jp` or `ae` (UAE). The single `zcatalyst` server then points to `https://zcatalyst.zohomcp.<domain>/mcp/message`. The value is stored in the user's settings and survives plugin updates. Run `/reload-plugins` (or restart Claude Code), then authenticate with `/mcp` when prompted.
+Export `DC_DOMAIN` with the DC's domain (`in`, `com` for US, `eu`, `com.au` for AU, `ca`, `sa`, `jp` or `ae` for UAE) before starting Claude Code, for example `export DC_DOMAIN=com` in the shell profile. The single `zcatalyst` server then points to `https://zcatalyst.zohomcp.<domain>/mcp/message`. If `DC_DOMAIN` is unset, the server uses `in`. Alternatively set `"env": {"DC_DOMAIN": "com"}` in `~/.claude/settings.json`. Restart Claude Code, then authenticate with `/mcp` when prompted.
 
 ---
 

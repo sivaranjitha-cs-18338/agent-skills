@@ -122,8 +122,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/claude-code.md",
-          "digest": "sha256:f3054987d4498092adffee32eaa78929988a6a8af6e9e5a2ca51bf12ea0a7a1d",
-          "size": 2779
+          "digest": "sha256:43ff008f075008ba6916195544eff93d69cd5b3a9e0b0b930a5d15bb04146969",
+          "size": 2771
         },
         {
           "uri": "skill://catalyst-basics/references/setup/codex.md",
@@ -538,8 +538,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-switch-dc/SKILL.md",
-          "digest": "sha256:3eab3f42eeec01fdfc857888f2476350ec85bdc51898345fbbc67f3bfe998f58",
-          "size": 1787
+          "digest": "sha256:d35f436b4f79cd2ffd802f05c464ba49a5ad11decf51b7455ef51e98151fd7b6",
+          "size": 1775
         },
         {
           "uri": "skill://catalyst-switch-dc/references/codex-switch.md",
@@ -588,8 +588,8 @@
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
-          "digest": "sha256:a8cf024d34a850ac1b0ff4193fb574b9ae4b8689d20ad391c907695ac057c38d",
-          "size": 5847
+          "digest": "sha256:bb1ae9d20fca0281c5030e709d1ff0b8ee2055d6a13b0327c78a3c8188038ad0",
+          "size": 5887
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",

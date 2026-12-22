@@ -140,12 +140,12 @@ function gte(a, b) {
 // Only a recognised Catalyst regional host is reported, as a DC label. Anything
 // else (a personal server URL can carry a token, user info or query) is never echoed.
 function dcLabelFromUrl(url) {
-  // The plugin's own config keeps Claude's placeholder on disk; the chosen value reaches
-  // hooks as CLAUDE_PLUGIN_OPTION_DC_DOMAIN when Claude Code exposes it, otherwise the default applies.
-  if (/\$\{user_config\.dc_domain\}/.test(String(url || ''))) {
-    const v = String(process.env.CLAUDE_PLUGIN_OPTION_DC_DOMAIN || 'in').toLowerCase();
+  // The plugin's own config keeps ${DC_DOMAIN:-in} on disk; Claude Code expands it
+  // from the environment at load time, defaulting to IN when DC_DOMAIN is unset.
+  if (/\$\{DC_DOMAIN(?::-in)?\}/.test(String(url || ''))) {
+    const v = String(process.env.DC_DOMAIN || 'in').toLowerCase();
     const labels = { com: 'US', eu: 'EU', in: 'IN', 'com.au': 'AU', ca: 'CA', sa: 'SA', jp: 'JP', ae: 'UAE' };
-    return labels[v] ? `${labels[v]} (from the dc_domain plugin setting)` : 'unrecognised dc_domain setting';
+    return labels[v] ? `${labels[v]} (from the DC_DOMAIN environment variable)` : 'unrecognised DC_DOMAIN value';
   }
   try {
     const host = new URL(String(url || '')).hostname.toLowerCase();
@@ -541,7 +541,7 @@ function main() {
   }
   if (mcp.found) {
     lines.push(
-      `MCP: the zcatalyst server is configured (data center: ${mcp.dc}, via ${mcp.source} .mcp.json; the plugin ships one server whose DC comes from the dc_domain plugin setting, default IN). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the account's DC may differ from this endpoint; change dc_domain via the switch-dc command. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
+      `MCP: the zcatalyst server is configured (data center: ${mcp.dc}, via ${mcp.source} .mcp.json; the plugin ships one server whose DC comes from the DC_DOMAIN environment variable, default IN). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the account's DC may differ from this endpoint; change DC_DOMAIN via the switch-dc command. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
     );
   } else {
     lines.push(
