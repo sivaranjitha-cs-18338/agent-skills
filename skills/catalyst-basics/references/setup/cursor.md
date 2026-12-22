@@ -2,14 +2,13 @@
 
 ## Installation
 
-Add the catalyst-skills repo to your Cursor workspace:
+Install the Catalyst by Zoho plugin from this repository. Cursor reads `.cursor-plugin/plugin.json`, which points MCP at `platforms/cursor/.mcp.json`.
 
 ```bash
-# From your project directory
-git clone https://github.com/catalystbyzoho/agent-skills.git .catalyst-skills
+git clone https://github.com/catalystbyzoho/agent-skills.git
 ```
 
-Or install via the skills CLI if available:
+Or add the skills from the workspace:
 
 ```bash
 npx skills add catalystbyzoho/agent-skills
@@ -17,40 +16,36 @@ npx skills add catalystbyzoho/agent-skills
 
 ## Skill Activation
 
-Cursor reads skills from the `skills/` directory in your workspace. To verify:
+Cursor loads these skills from the installed Catalyst by Zoho plugin. To verify:
 
 1. Open Cursor in your Catalyst project directory
 2. Open the Composer (Cmd+I / Ctrl+I)
 3. Ask: "What Catalyst skills are available?"
 
-## MCP Setup (Recommended)
+## MCP Setup
 
-Connect Zoho MCP so Cursor's AI can manage Catalyst infrastructure directly.
+The plugin ships one `zcatalyst` server whose URL is `https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/mcp/message`. Cursor expands `${DC_DOMAIN:-in}` from the environment or the plugin's `DC_DOMAIN` variable. If `DC_DOMAIN` is unset, the server uses `in`.
 
-**Step 1 — Get your Zoho MCP URL:**
-1. Go to [mcp.zoho.com](https://mcp.zoho.com) and create or open an MCP server
-2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it
-3. Under **Connections**, set authorization to **"On Demand"**
-4. Click **Connect** → copy your server URL (format: `https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message`)
+| DC | `DC_DOMAIN` |
+|----|-------------|
+| IN | `in` |
+| US | `com` |
+| EU | `eu` |
+| AU | `com.au` |
+| CA | `ca` |
+| SA | `sa` |
+| JP | `jp` |
+| UAE | `ae` |
 
-**Step 2 — Add to Cursor MCP config:**
+**Choose a data center:** set `DC_DOMAIN` in the plugin's Configure form, or export it before starting Cursor, for example `export DC_DOMAIN=com` for US. Leave it unset to stay on IN.
 
-Create or edit `.cursor/mcp.json` in your project root:
+**Authorize:** after the plugin is installed, open **Cursor Settings → MCP**, confirm `zcatalyst` is listed, and click **Connect**. The first MCP call opens a browser to log in with Zoho.
 
-```json
-{
-  "mcpServers": {
-    "zcatalyst": {
-      "type": "streamable-http",
-      "url": "https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message"
-    }
-  }
-}
-```
+**Tool names:** Cursor exposes the `ZohoMCP_*` meta-tools (`getSchema`, `executeTool`, `listTools`, `getFeatures`). The `CatalystbyZoho_*` names are passed as `tool_name` to `ZohoMCP_executeTool`. Seeing `ZohoMCP_*` means MCP is connected.
 
-Alternatively, configure globally via **Cursor Settings → MCP → Add Server** and paste the URL.
+To switch later, follow `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
-After saving, restart Cursor. Confirm MCP is active by checking **Cursor Settings → MCP** for a green status indicator next to `zcatalyst-<dc>` (the DC you enabled).
+A personal Zoho MCP URL from mcp.zoho.com is only needed for a custom server. Put that URL in the project's `.cursor/mcp.json` if you use one.
 
 ## Pre-flight Checklist
 
@@ -59,12 +54,14 @@ Before asking Cursor to write Catalyst code, ensure:
 - [ ] `catalyst login` has been run in your terminal
 - [ ] `catalyst init` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
-- [ ] (Optional) Zoho MCP server shows connected in Cursor MCP settings
+- [ ] `DC_DOMAIN` matches your account DC, or is unset for IN
+- [ ] The `zcatalyst` server is authorized (`ZohoMCP_*` tools appear)
 
 ## Common Errors
 
 | Error | Cause | Fix |
 |-------|-------|-----|
 | Cursor writes files without a project | `.catalystrc` or `catalyst.json` missing | Run `catalyst login` then `catalyst init` |
-| MCP not connecting | Config path wrong or URL placeholder not replaced | Verify the URL in `.cursor/mcp.json` is your actual Zoho MCP URL from mcp.zoho.com |
-| MCP shows red/error status | Invalid or expired URL | Regenerate the URL at mcp.zoho.com and update the config |
+| MCP not connecting | Plugin MCP server not authorized, or `DC_DOMAIN` unset in a non-IN account | Connect `zcatalyst` in Cursor Settings → MCP, and set `DC_DOMAIN` to the account DC |
+| Empty org list or wrong org | `DC_DOMAIN` does not match the account DC | Set the correct domain, restart Cursor, and complete OAuth for that DC |
+| MCP URL still contains `${DC_DOMAIN:-in}` | Cursor did not expand the plugin variable | Set `DC_DOMAIN` in the plugin Configure form or export it, then restart Cursor |

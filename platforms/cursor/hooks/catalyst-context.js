@@ -2,7 +2,7 @@
 /*
  * sessionStart hook — Catalyst workspace context bootstrap + prerequisite check.
  *
- * Cursor plugin hook. Emits Cursor sessionStart JSON:
+ * Cursor sessionStart JSON:
  *   { "additional_context": "<...>" }
  *
  * Part 1 — Context. Reads the project's `.catalystrc` (CLI-generated) and injects
@@ -132,10 +132,10 @@ function gte(a, b) {
   return true;
 }
 
-// Resolve the Cursor plugin install root. Prefer CURSOR_PLUGIN_ROOT (set by
-// Cursor for plugin hooks). Fall back to common local/cache install paths.
+// Resolve the plugin install root. Cursor sets CURSOR_PLUGIN_ROOT. Fall back to a local Cursor install.
 function pluginRoot() {
   if (process.env.CURSOR_PLUGIN_ROOT) return process.env.CURSOR_PLUGIN_ROOT;
+  if (process.env.CLAUDE_PLUGIN_ROOT) return process.env.CLAUDE_PLUGIN_ROOT;
   const home = process.env.HOME || process.env.USERPROFILE || '';
   if (!home) return null;
   const local = path.join(home, '.cursor', 'plugins', 'local', 'catalyst-by-zoho');
@@ -154,6 +154,13 @@ function pluginRoot() {
 // Only a recognised Catalyst regional host is reported, as a DC label. Anything
 // else (a personal server URL can carry a token, user info or query) is never echoed.
 function dcLabelFromUrl(url) {
+  // The plugin config keeps ${DC_DOMAIN:-in} on disk; Cursor expands it
+  // at load time, defaulting to IN when DC_DOMAIN is unset.
+  if (/\$\{DC_DOMAIN(?::-in)?\}/.test(String(url || ''))) {
+    const v = String(process.env.DC_DOMAIN || 'in').toLowerCase();
+    const labels = { com: 'US', eu: 'EU', in: 'IN', 'com.au': 'AU', ca: 'CA', sa: 'SA', jp: 'JP', ae: 'UAE' };
+    return labels[v] ? `${labels[v]} (from DC_DOMAIN, default in)` : 'unrecognised DC_DOMAIN';
+  }
   try {
     const host = new URL(String(url || '')).hostname.toLowerCase();
     const m = /^(?:zcatalyst|catalyst)\.zohomcp\.(com\.au|com|eu|in|ca|sa|jp|ae)$/.exec(host);
@@ -571,7 +578,7 @@ function main() {
   }
   if (mcp.found) {
     lines.push(
-      `MCP: the zcatalyst server is configured (first/default data center: ${mcp.dc}, via ${mcp.source} .mcp.json; the plugin ships one server per DC, default IN). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the account's DC may differ from this endpoint; guide the user to the switch-dc command or skills/catalyst-zoho-mcp/references/dc-switching.md. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call via Cursor Settings → MCP → Connect.`
+      `MCP: the zcatalyst server is configured (data center: ${mcp.dc}, via ${mcp.source} .mcp.json; the plugin ships one zcatalyst server whose host follows DC_DOMAIN and defaults to IN). Endpoints are data-center-specific — if MCP calls fail with region/auth errors the account's DC may differ from this endpoint; guide the user to the switch-dc command or skills/catalyst-zoho-mcp/references/dc-switching.md. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call via Cursor Settings → MCP → Connect.`
     );
   } else {
     lines.push(
@@ -616,9 +623,8 @@ function main() {
   }
   contextParts.push('', ...lines);
 
-  const output = {
-    additional_context: contextParts.join('\n'),
-  };
+  const context = contextParts.join('\n');
+  const output = { additional_context: context };
 
   process.stdout.write(JSON.stringify(output));
 }

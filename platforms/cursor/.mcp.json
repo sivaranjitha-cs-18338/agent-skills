@@ -1,36 +1,8 @@
 {
   "mcpServers": {
-    "zcatalyst-in": {
+    "zcatalyst": {
       "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.in/mcp/message"
-    },
-    "zcatalyst-us": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.com/mcp/message"
-    },
-    "zcatalyst-eu": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.eu/mcp/message"
-    },
-    "zcatalyst-au": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.com.au/mcp/message"
-    },
-    "zcatalyst-ca": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.ca/mcp/message"
-    },
-    "zcatalyst-sa": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.sa/mcp/message"
-    },
-    "zcatalyst-jp": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.jp/mcp/message"
-    },
-    "zcatalyst-uae": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.ae/mcp/message"
+      "url": "https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/mcp/message"
     }
   }
 }

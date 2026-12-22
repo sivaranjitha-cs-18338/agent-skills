@@ -36,3 +36,6 @@ jobs:
 
       - name: Codex hook script parses
         run: node --check platforms/codex/hooks/catalyst-context.js
+
+      - name: Cursor hook script parses
+        run: node --check platforms/cursor/hooks/catalyst-context.js

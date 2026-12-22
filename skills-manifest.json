@@ -77,8 +77,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-basics/SKILL.md",
-          "digest": "sha256:e375fa1b46422175ce14b6381d8e0de0cd3b0e4fa9b17329cf1bd4b21f42ad9f",
-          "size": 7444
+          "digest": "sha256:ca0b9ecc6680962451d0ed3b8cd2c59c8dce39213dced51a309d0cc674bc159b",
+          "size": 7467
         },
         {
           "uri": "skill://catalyst-basics/references/architecture.md",
@@ -132,8 +132,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
-          "digest": "sha256:e52fc809f7d3e0c740a250af1c80e72eca3f4640e83bd8bdd35786944c0ac3b4",
-          "size": 2413
+          "digest": "sha256:37f127bba0c88562129150dbb967fecae822202758366feeaebad4e1556d58b9",
+          "size": 2975
         },
         {
           "uri": "skill://catalyst-basics/references/setup/github-copilot.md",
@@ -538,8 +538,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-switch-dc/SKILL.md",
-          "digest": "sha256:d52853420b7ebeb3ff73dfb745a6d006db0800b85d7f20126255ea927930532b",
-          "size": 1772
+          "digest": "sha256:3eab3f42eeec01fdfc857888f2476350ec85bdc51898345fbbc67f3bfe998f58",
+          "size": 1787
         },
         {
           "uri": "skill://catalyst-switch-dc/references/codex-switch.md",
@@ -577,19 +577,19 @@
         "description": "Catalyst Zoho MCP — manage Catalyst infrastructure (tables, buckets, cache) via CatalystbyZoho_* MCP tools using natural language. Trigger on 'Zoho MCP', 'MCP tools', 'catalyst MCP', 'CatalystbyZoho', 'create table with AI', 'MCP setup', 'MCP config', 'global MCP server', 'infrastructure as conversation', 'MCP first', 'avoid Catalyst console', or 'use MCP instead of console'.",
         "compatibility": "Requires an MCP-capable AI host: Claude Desktop, VS Code with GitHub Copilot, or Cursor.",
         "metadata": {
-          "version": "2.2.5"
+          "version": "2.3.0"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-zoho-mcp/SKILL.md",
-          "digest": "sha256:a45f34e0c614fb933a51b2f14adf40857e2d1adc483e7a91b296dbedaeafe80a",
+          "digest": "sha256:37f85a99ea3ffe288a58626edd42c8d8499f08849d833f850d2de572cee179ef",
           "size": 3755
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
-          "digest": "sha256:3ecaae4c647801fe9ff6119bb92ef491111fb6e829330e379053acc7156d7de3",
-          "size": 5719
+          "digest": "sha256:a8cf024d34a850ac1b0ff4193fb574b9ae4b8689d20ad391c907695ac057c38d",
+          "size": 5847
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",
