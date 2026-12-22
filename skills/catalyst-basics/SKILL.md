@@ -62,7 +62,7 @@ Load the relevant reference file for detailed information:
 | `references/secure-practices.md` | Go-live security review — open defaults (function auth optional, shared Dev API key, Global tables, Public buckets, Public Signup), collaborators and MFA, org-wide integrations, secrets in env vars, runtime currency |
 | `references/architecture.md` | Service selection guide — which Catalyst service to use for which pattern, typical stack combinations, DC availability table for regionally restricted services |
 | `references/setup/claude-code.md` | Installing skills and connecting Zoho MCP in Claude Code (Claude Desktop) |
-| `references/setup/cursor.md` | Installing the Catalyst plugin in Cursor; MCP host from `${DC_DOMAIN:-in}` |
+| `references/setup/cursor.md` | Installing the Catalyst plugin in Cursor; enabling the `zcatalyst-<dc>` server for your data center |
 | `references/setup/antigravity.md` | Installing the plugin, hooks, and connecting Zoho MCP in Google Antigravity |
 | `references/setup/github-copilot.md` | Installing skills and connecting Zoho MCP in GitHub Copilot (VS Code) |
 | `references/setup/vscode.md` | VS Code + GitHub Copilot Chat verification and troubleshooting |

@@ -24,24 +24,24 @@ Cursor loads these skills from the installed Catalyst by Zoho plugin. To verify:
 
 ## MCP Setup
 
-The plugin ships one `zcatalyst` server whose URL is `https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/mcp/message`. Cursor expands `${DC_DOMAIN:-in}` from the environment or the plugin's `DC_DOMAIN` variable. If `DC_DOMAIN` is unset, the server uses `in`.
+Cursor does not expand variables in a plugin MCP server URL, so the plugin ships one literal server per data center. All eight are listed; enable the one for your account's DC and turn the rest off, or the regional tool sets are duplicated.
 
-| DC | `DC_DOMAIN` |
-|----|-------------|
-| IN | `in` |
-| US | `com` |
-| EU | `eu` |
-| AU | `com.au` |
-| CA | `ca` |
-| SA | `sa` |
-| JP | `jp` |
-| UAE | `ae` |
+| DC | Server name | MCP URL |
+|----|-------------|---------|
+| IN | `zcatalyst-in` | `https://zcatalyst.zohomcp.in/mcp/message` |
+| US | `zcatalyst-us` | `https://zcatalyst.zohomcp.com/mcp/message` |
+| EU | `zcatalyst-eu` | `https://zcatalyst.zohomcp.eu/mcp/message` |
+| AU | `zcatalyst-au` | `https://zcatalyst.zohomcp.com.au/mcp/message` |
+| CA | `zcatalyst-ca` | `https://zcatalyst.zohomcp.ca/mcp/message` |
+| SA | `zcatalyst-sa` | `https://zcatalyst.zohomcp.sa/mcp/message` |
+| JP | `zcatalyst-jp` | `https://zcatalyst.zohomcp.jp/mcp/message` |
+| UAE | `zcatalyst-uae` | `https://zcatalyst.zohomcp.ae/mcp/message` |
 
-**Choose a data center:** set `DC_DOMAIN` in the plugin's Configure form, or export it before starting Cursor, for example `export DC_DOMAIN=com` for US. Leave it unset to stay on IN.
+**Choose a data center:** open **Cursor Settings → MCP** (or **Customize → Catalyst By Zoho → MCPs**), turn on `zcatalyst-<dc>` for your account, and turn off the other `zcatalyst-*` servers.
 
-Both the Cursor desktop app and the `cursor` CLI use the same plugin: Cursor reads `.cursor-plugin/plugin.json` (falling back to `.claude-plugin/plugin.json`, then `plugin.json`), and the marketplace listing from `.cursor-plugin/marketplace.json` (falling back to `.claude-plugin/marketplace.json`). The desktop app stores the value you enter in Configure with the installed plugin and expands it into the MCP URL, so a GUI launch does not need `DC_DOMAIN` in the environment.
+Both the Cursor desktop app and the `cursor` CLI use the same plugin: Cursor reads `.cursor-plugin/plugin.json` (falling back to `.claude-plugin/plugin.json`, then `plugin.json`), and the marketplace listing from `.cursor-plugin/marketplace.json` (falling back to `.claude-plugin/marketplace.json`). Because the servers are literal, selecting a DC is a toggle in the app and needs nothing from the environment.
 
-**Authorize:** after the plugin is installed, open **Cursor Settings → MCP**, confirm `zcatalyst` is listed, and click **Connect**. The first MCP call opens a browser to log in with Zoho.
+**Authorize:** click **Connect** on the enabled server. The first MCP call opens a browser to log in with Zoho.
 
 **Tool names:** Cursor exposes the `ZohoMCP_*` meta-tools (`getSchema`, `executeTool`, `listTools`, `getFeatures`). The `CatalystbyZoho_*` names are passed as `tool_name` to `ZohoMCP_executeTool`. Seeing `ZohoMCP_*` means MCP is connected.
 
@@ -56,14 +56,14 @@ Before asking Cursor to write Catalyst code, ensure:
 - [ ] `catalyst login` has been run in your terminal
 - [ ] `catalyst init` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
-- [ ] `DC_DOMAIN` matches your account DC, or is unset for IN
-- [ ] The `zcatalyst` server is authorized (`ZohoMCP_*` tools appear)
+- [ ] Exactly one `zcatalyst-*` server is enabled, and it matches your account DC
+- [ ] That server is authorized (`ZohoMCP_*` tools appear)
 
 ## Common Errors
 
 | Error | Cause | Fix |
 |-------|-------|-----|
 | Cursor writes files without a project | `.catalystrc` or `catalyst.json` missing | Run `catalyst login` then `catalyst init` |
-| MCP not connecting | Plugin MCP server not authorized, or `DC_DOMAIN` unset in a non-IN account | Connect `zcatalyst` in Cursor Settings → MCP, and set `DC_DOMAIN` to the account DC |
-| Empty org list or wrong org | `DC_DOMAIN` does not match the account DC | Set the correct domain, restart Cursor, and complete OAuth for that DC |
-| MCP URL still contains `${DC_DOMAIN:-in}` | Cursor did not expand the plugin variable | Set `DC_DOMAIN` in the plugin Configure form or export it, then restart Cursor |
+| MCP not connecting | The DC's server is disabled or not authorized | Enable `zcatalyst-<dc>` in Cursor Settings → MCP and click Connect |
+| Empty org list or wrong org | The enabled server is for a different DC than the account | Enable only the server for the account's DC, restart Cursor, and complete OAuth for that DC |
+| Duplicate `ZohoMCP_*` tool sets | More than one `zcatalyst-*` server is enabled | Turn off every server except the account's DC |

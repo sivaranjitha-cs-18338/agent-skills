@@ -113,7 +113,7 @@ ln -s /path/to/agent-skills/skills ~/.cursor/rules/catalyst-by-zoho
 ```
 
 **Or via the plugin manifest:** The `.cursor-plugin/plugin.json` in this repo points Cursor
-to the `skills/` directory and to one `zcatalyst` MCP server whose host comes from `${DC_DOMAIN:-in}`. Set the plugin variable `DC_DOMAIN`, or export it before starting Cursor, for example `export DC_DOMAIN=com`. If `DC_DOMAIN` is unset, the server uses `in`. See `skills/catalyst-basics/references/setup/cursor.md`.
+to the `skills/` directory and to one `zcatalyst-<dc>` MCP server per data center. Cursor cannot expand variables in a server URL, so enable the server for your DC (`zcatalyst-in`, `zcatalyst-us`, and so on) and turn the rest off. See `skills/catalyst-basics/references/setup/cursor.md`.
 
 ### Option 3b: Codex
 
@@ -196,7 +196,7 @@ To let the AI manage Catalyst infrastructure (create tables, query data, manage 
 4. Copy your MCP server URL: go to the **Connect tab** → **Server URL** field (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
 5. Add it to your tool's MCP config (the plugin already ships Catalyst's regional MCP servers; use this only for a custom server)
 
-> **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. GitHub Copilot also ships one `zcatalyst` server, with its host taken from the `DC_DOMAIN` environment variable (export it before starting Copilot). Cursor ships one `zcatalyst` server whose host is `${DC_DOMAIN:-in}` (IN when `DC_DOMAIN` is unset). Codex ships one `zcatalyst` server declared as an OpenAI plugin template, and you enter the URL for your DC. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
+> **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. GitHub Copilot also ships one `zcatalyst` server, with its host taken from the `DC_DOMAIN` environment variable (export it before starting Copilot). Cursor ships one `zcatalyst-<dc>` server per data center (`zcatalyst-in` is the default) because it does not expand variables in the server URL; enable the one for your DC and disable the others. Codex ships one `zcatalyst` server declared as an OpenAI plugin template, and you enter the URL for your DC. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
 See `skills/catalyst-zoho-mcp/references/zoho-mcp.md` for detailed setup and verification steps.
 

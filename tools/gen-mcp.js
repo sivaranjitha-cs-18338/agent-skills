@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates the MCP configs (platforms/claude/.mcp.json for Claude Code: one server driven by
-// userConfig; platforms/cursor/.mcp.json: one server driven by ${DC_DOMAIN:-in} ;
+// userConfig; platforms/cursor/.mcp.json: one server per Catalyst data center;
 // platforms/copilot: one server driven by the DC_DOMAIN environment variable; platforms/codex: one
 // plugin-template server) and verifies the DC URLs in dc-switching.md and zoho-mcp.md match them.
 // Usage: node tools/gen-mcp.js [--check]
@@ -26,7 +26,19 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
 // Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
 // server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
-// does the same with a `variables` entry; Cursor gets one server whose host is ${DC_DOMAIN:-in}; Codex gets one plugin-template server; Copilot reads ${DC_DOMAIN} from the environment.
+// does the same with a `variables` entry; Cursor gets one literal server per DC (no enable flag,
+// so the user turns on one); Codex gets one plugin-template server; Copilot reads ${DC_DOMAIN}
+// from the environment.
+const multi = JSON.stringify(
+  {
+    mcpServers: Object.fromEntries(
+      DCS.map(([dc, tld]) => [`zcatalyst-${dc.toLowerCase()}`, { type: 'streamable-http', url: url(tld) }])
+    ),
+  },
+  null,
+  2
+) + '\n';
+
 // Codex: one OpenAI plugin-template server. Codex cannot expand variables in `url`, so the
 // user supplies the real endpoint at activation; it must match one urlTemplate. `dc` covers
 // the single-label TLDs and `cc` covers com.au. `url` is only an illustrative example. The file
@@ -110,27 +122,13 @@ const copilot = JSON.stringify(
   2
 ) + '\n';
 
-// Cursor expands ${VAR} and ${VAR:-default} in plugin MCP urls. Unset DC_DOMAIN falls back to IN.
-const cursor = JSON.stringify(
-  {
-    mcpServers: {
-      zcatalyst: {
-        type: 'streamable-http',
-        url: url('${DC_DOMAIN:-in}'),
-      },
-    },
-  },
-  null,
-  2
-) + '\n';
-
 const outputs = {
   'mcp_config.json': antigravity,
   // Antigravity loads rules only from rules/AGENTS.md; CATALYST.md stays the source.
   'rules/AGENTS.md': fs.readFileSync(path.join(root, 'CATALYST.md'), 'utf8'),
   'platforms/claude/.mcp.json': single,
   'platforms/codex/.mcp.json': codex,
-  'platforms/cursor/.mcp.json': cursor,
+  'platforms/cursor/.mcp.json': multi,
   'platforms/copilot/.mcp.json': copilot,
 };
 let failed = false;
@@ -185,18 +183,6 @@ if (check) {
   if (agProbe.name !== 'catalyst-by-zoho') {
     console.error('.antigravity-plugin/plugin.json name must be catalyst-by-zoho');
     failed = true;
-  }
-  const cursorPlugin = JSON.parse(fs.readFileSync(path.join(root, '.cursor-plugin/plugin.json'), 'utf8'));
-  const cursorVar = cursorPlugin.variables && cursorPlugin.variables.properties && cursorPlugin.variables.properties.DC_DOMAIN;
-  if (!cursorVar || cursorVar.default !== tlds[0]) {
-    console.error('.cursor-plugin/plugin.json variables.DC_DOMAIN must exist and default to the IN domain');
-    failed = true;
-  }
-  for (const tld of tlds) {
-    if (!cursorVar || !Array.isArray(cursorVar.enum) || !cursorVar.enum.includes(tld)) {
-      console.error(`variables.DC_DOMAIN enum does not list the ${tld} domain`);
-      failed = true;
-    }
   }
   const marketplaceFiles = [
     '.claude-plugin/marketplace.json',
