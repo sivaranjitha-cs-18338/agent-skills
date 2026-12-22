@@ -39,6 +39,8 @@ The plugin ships one `zcatalyst` server whose URL is `https://zcatalyst.zohomcp.
 
 **Choose a data center:** set `DC_DOMAIN` in the plugin's Configure form, or export it before starting Cursor, for example `export DC_DOMAIN=com` for US. Leave it unset to stay on IN.
 
+Both the Cursor desktop app and the `cursor` CLI use the same plugin: Cursor reads `.cursor-plugin/plugin.json` (falling back to `.claude-plugin/plugin.json`, then `plugin.json`), and the marketplace listing from `.cursor-plugin/marketplace.json` (falling back to `.claude-plugin/marketplace.json`). The desktop app stores the value you enter in Configure with the installed plugin and expands it into the MCP URL, so a GUI launch does not need `DC_DOMAIN` in the environment.
+
 **Authorize:** after the plugin is installed, open **Cursor Settings → MCP**, confirm `zcatalyst` is listed, and click **Connect**. The first MCP call opens a browser to log in with Zoho.
 
 **Tool names:** Cursor exposes the `ZohoMCP_*` meta-tools (`getSchema`, `executeTool`, `listTools`, `getFeatures`). The `CatalystbyZoho_*` names are passed as `tool_name` to `ZohoMCP_executeTool`. Seeing `ZohoMCP_*` means MCP is connected.

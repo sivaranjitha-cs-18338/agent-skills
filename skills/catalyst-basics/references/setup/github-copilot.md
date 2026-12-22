@@ -49,6 +49,20 @@ Create `.vscode/mcp.json` in your workspace root:
 
 Alternatively, configure globally via **VS Code Settings → MCP** (search "MCP" in Settings UI).
 
+**Step 3 — Pick a data center for the plugin server:**
+
+The Catalyst plugin ships one `zcatalyst` server at `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. Copilot reads `DC_DOMAIN` from the environment and has no settings form for it, so export it before starting Copilot:
+
+```bash
+export DC_DOMAIN=in   # com (US), eu, com.au (AU), ca, sa, jp, ae (UAE)
+```
+
+There is no default. If `DC_DOMAIN` is unset, the server fails with an invalid URL. The plugin cannot ship a default, because Copilot rejects `${DC_DOMAIN:-in}` in a plugin MCP URL.
+
+Plugins are a Copilot CLI feature: they are installed with `copilot plugin install`, and `copilot plugin` has no `configure` subcommand. The Copilot extension bundled with VS Code has no plugin or marketplace surface of its own, so there is nowhere in the editor UI to set the data center for the plugin server — it comes from the environment, or from one of the alternatives below.
+
+A GUI launch does not inherit a shell profile. On macOS, either start VS Code from a terminal, or run `launchctl setenv DC_DOMAIN in` and restart it. To prompt for the value instead, define the server yourself in `.vscode/mcp.json` with an `inputs` entry, or in `~/.copilot/mcp-config.json` where `${DC_DOMAIN:-in}` is supported.
+
 After saving, VS Code will prompt you to start the MCP server. Accept. Confirm it's running via **View → Output → MCP Server: zcatalyst**.
 
 ## Pre-flight Checklist

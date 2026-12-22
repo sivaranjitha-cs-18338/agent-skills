@@ -117,28 +117,28 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/antigravity.md",
-          "digest": "sha256:596762ee94e5d3c62932e87cf2c7bd09789b3da5d4743dd38868de6068f8daad",
-          "size": 3494
+          "digest": "sha256:42875e73f29b55d7bb3c47cd48224f924761046bec901e67970e7ece2f46ded3",
+          "size": 3761
         },
         {
           "uri": "skill://catalyst-basics/references/setup/claude-code.md",
-          "digest": "sha256:f3054987d4498092adffee32eaa78929988a6a8af6e9e5a2ca51bf12ea0a7a1d",
-          "size": 2779
+          "digest": "sha256:eaf4dd81a4feed5d71b31932a46dc70672c8af05292ed31eb22ce819bc39d10a",
+          "size": 3432
         },
         {
           "uri": "skill://catalyst-basics/references/setup/codex.md",
-          "digest": "sha256:575bc68102c5b6bdb017a30276271646a21791d34c937c87f6eb7617239be779",
-          "size": 2314
+          "digest": "sha256:807584512b3156c15b14a38d615b22f14474a9501ac00460dfec699f5fb1d7be",
+          "size": 2563
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
-          "digest": "sha256:37f127bba0c88562129150dbb967fecae822202758366feeaebad4e1556d58b9",
-          "size": 2975
+          "digest": "sha256:9ccb899d22d016161da49dc3bc54e7551b015cf1a807896a390a9ee3379aea40",
+          "size": 3453
         },
         {
           "uri": "skill://catalyst-basics/references/setup/github-copilot.md",
-          "digest": "sha256:a345e134375c4828606364ecf744a04d03b3418b2c2c9bf3a93e5bbdc826f5f0",
-          "size": 2626
+          "digest": "sha256:a49bc48c0e0e0455d5290bc361b6c4a4866156b54e411c333ebcf5f5402a620c",
+          "size": 3894
         },
         {
           "uri": "skill://catalyst-basics/references/setup/setup-common.md",
@@ -588,8 +588,8 @@
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
-          "digest": "sha256:a8cf024d34a850ac1b0ff4193fb574b9ae4b8689d20ad391c907695ac057c38d",
-          "size": 5847
+          "digest": "sha256:2924cde4b386ea88ae3c5fbe9b508d25ccfda48ebc2363ada690565e003e4eb6",
+          "size": 6638
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",

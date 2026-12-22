@@ -29,10 +29,11 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 // does the same with a `variables` entry; Cursor gets one server whose host is ${DC_DOMAIN:-in}; Codex gets one plugin-template server; Copilot reads ${DC_DOMAIN} from the environment.
 // Codex: one OpenAI plugin-template server. Codex cannot expand variables in `url`, so the
 // user supplies the real endpoint at activation; it must match one urlTemplate. `dc` covers
-// the single-label TLDs and `cc` covers com.au. `url` is only an illustrative example.
+// the single-label TLDs and `cc` covers com.au. `url` is only an illustrative example. The file
+// carries no `$schema`: the Codex package is declared through .codex-plugin/plugin.json, which is
+// not an Agent Plugins 1.0 manifest either. `http_headers` identifies the client to Zoho MCP.
 const codex = JSON.stringify(
   {
-    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
     mcpServers: {
       zcatalyst: {
         type: 'streamable-http',
@@ -47,6 +48,7 @@ const codex = JSON.stringify(
             auth: { type: 'oauth', client: { mode: 'dcr' } },
           },
         },
+        http_headers: { 'X-ZMCP-Client': 'codex' },
       },
     },
   },
@@ -89,9 +91,12 @@ const antigravity = JSON.stringify(
   2
 ) + '\n';
 
-// Copilot CLI expands ${VAR} in an MCP url from the environment, but has no prompt, no default for a
-// host (`${VAR:-in}` is rejected as an invalid url) and fails when the variable is unset. The host is
-// `zcatalyst.zohomcp.${DC_DOMAIN}`, so DC_DOMAIN must be exported before Copilot starts.
+// Copilot CLI expands ${VAR} in an MCP url from the environment, but has no prompt and no default for
+// a host: `${VAR:-in}` is rejected with `mcpServers.zcatalyst.url: Invalid url` (verified on Copilot
+// CLI 1.0.129), and the plugin manifest has no user-config block to prompt from. The host is
+// `zcatalyst.zohomcp.${DC_DOMAIN}`, so DC_DOMAIN must be exported before Copilot starts. A user who
+// wants a default overrides the server in ~/.copilot/mcp-config.json, where ${VAR:-default} is
+// supported; see dc-switching.md.
 const copilot = JSON.stringify(
   {
     mcpServers: {
@@ -193,7 +198,12 @@ if (check) {
       failed = true;
     }
   }
-  const marketplaceFiles = ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json', '.github/plugin/marketplace.json'];
+  const marketplaceFiles = [
+    '.claude-plugin/marketplace.json',
+    '.cursor-plugin/marketplace.json',
+    '.agents/plugins/marketplace.json',
+    '.github/plugin/marketplace.json',
+  ];
   const pluginFiles = ['.antigravity-plugin/plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', '.github/plugin/plugin.json'];
   const source = JSON.parse(fs.readFileSync(path.join(root, 'manifest.source.json'), 'utf8'));
   for (const f of marketplaceFiles) {

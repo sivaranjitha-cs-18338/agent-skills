@@ -50,6 +50,12 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 
 Alternatively, copy `platforms/claude/.mcp.json` from this repo into your project root and replace `${user_config.dc_domain}` in the URL with your data center's domain (for example `in`).
 
+## Where the data center setting lives
+
+Installed as a plugin, the server URL is `https://zcatalyst.zohomcp.${user_config.dc_domain}/mcp/message` and the domain comes from the plugin's **Catalyst data center** setting (`userConfig.dc_domain` in `.claude-plugin/plugin.json`, default `in`). The same value reaches the session hook as `CLAUDE_PLUGIN_OPTION_DC_DOMAIN`.
+
+That setting is a Claude Code feature. The Claude desktop app enables and disables plugins for a Claude Code host rather than running them itself, so install and configure the plugin in Claude Code. Run `claude plugin validate .` from a clone to check the manifest before installing.
+
 After saving, restart Claude. Confirm MCP is connected by looking for the `ZohoMCP_*` meta-tools in the tool list. `CatalystbyZoho_*` operations are not listed; they are invoked through `ZohoMCP_executeTool`.
 
 ## Pre-flight Checklist

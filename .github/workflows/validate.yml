@@ -39,3 +39,9 @@ jobs:
 
       - name: Cursor hook script parses
         run: node --check platforms/cursor/hooks/catalyst-context.js
+
+      - name: Claude hook script parses
+        run: node --check platforms/claude/hooks/catalyst-context.js
+
+      - name: Copilot hook script parses
+        run: node --check platforms/copilot/hooks/catalyst-context.js

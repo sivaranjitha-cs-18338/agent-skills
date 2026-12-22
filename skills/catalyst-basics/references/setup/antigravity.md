@@ -42,6 +42,8 @@ The plugin's `mcp_config.json` defines one Zoho MCP server, `zcatalyst`, whose U
 
 **Choose a data center:** enter the domain from the table when `/plugin` asks. The variable has no default and is not read from OS environment variables. To change DC later, edit the value in `/plugin` (or the **Plugins** page in the Antigravity App) and restart the session.
 
+`agy plugin validate .` reports this as an expected warning: `mcp_config.json: server "zcatalyst" declares variables, so the plugin is off until the user fills them in`. The CLI and the Antigravity IDE app install the same plugin and share the same variable prompt.
+
 **Authorize:** the first MCP call opens a browser to log in with Zoho (one time). Plugin servers don't appear in `agy mcp list`.
 
 **Tool names:** Antigravity exposes the `ZohoMCP_*` meta-tools (`getSchema`, `executeTool`, `listTools`, `getFeatures`). The `CatalystbyZoho_*` names are passed as `tool_name` to `ZohoMCP_executeTool`. Seeing `ZohoMCP_*` means MCP is connected.

@@ -45,7 +45,22 @@ The single `zcatalyst` server uses `https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/m
 
 ## GitHub Copilot
 
-The single `zcatalyst` server uses `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. Copilot expands `${DC_DOMAIN}` from the environment, so export it with the DC's domain (`in`, `com` for US, `eu`, `com.au` for AU, `ca`, `sa`, `jp` or `ae` for UAE) before starting Copilot, for example `export DC_DOMAIN=in` in the shell profile. There is no default: if `DC_DOMAIN` is unset the server fails with an invalid URL. Restart Copilot after changing it, then complete OAuth for the new DC.
+The single `zcatalyst` server uses `https://zcatalyst.zohomcp.${DC_DOMAIN}/mcp/message`. Copilot expands `${DC_DOMAIN}` from the environment, so export it with the DC's domain (`in`, `com` for US, `eu`, `com.au` for AU, `ca`, `sa`, `jp` or `ae` for UAE) before starting Copilot, for example `export DC_DOMAIN=in` in the shell profile. There is no default: if `DC_DOMAIN` is unset the server fails with an invalid URL. The plugin cannot ship one, because Copilot rejects `${DC_DOMAIN:-in}` in a plugin MCP URL with `mcpServers.zcatalyst.url: Invalid url`. Restart Copilot after changing it, then complete OAuth for the new DC.
+
+A desktop or GUI launch does not inherit a shell profile. Two alternatives work there:
+
+- **Copilot CLI user config.** A server in `~/.copilot/mcp-config.json` takes the same name and outranks nothing from the plugin, so remove or disable the plugin server first with `copilot mcp disable zcatalyst`. User-level config does support a default:
+  ```json
+  {
+    "mcpServers": {
+      "zcatalyst-dc": {
+        "type": "http",
+        "url": "https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/mcp/message"
+      }
+    }
+  }
+  ```
+- **VS Code.** Put the server in `.vscode/mcp.json` with an `inputs` entry so VS Code prompts for the domain and stores the answer.
 
 ---
 

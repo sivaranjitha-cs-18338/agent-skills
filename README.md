@@ -143,7 +143,7 @@ copilot plugin marketplace add catalystbyzoho/agent-skills
 copilot plugin install catalyst-by-zoho@catalyst-by-zoho
 ```
 Copilot's marketplace add takes no git ref, so this install follows the repository default branch.
-The Copilot plugin has one `zcatalyst` MCP server whose host comes from the `DC_DOMAIN` environment variable. Export it before starting Copilot, for example `export DC_DOMAIN=in` (`com` US, `eu`, `com.au`, `ca`, `sa`, `jp`, `ae`). There is no default, and the server fails to start if it is unset.
+The Copilot plugin has one `zcatalyst` MCP server whose host comes from the `DC_DOMAIN` environment variable. Export it before starting Copilot, for example `export DC_DOMAIN=in` (`com` US, `eu`, `com.au`, `ca`, `sa`, `jp`, `ae`). There is no default, and the server fails to start if it is unset. Copilot has no settings form for it and rejects `${DC_DOMAIN:-in}` in a plugin MCP URL; for a GUI launch, see the user-level and VS Code overrides in `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
 **Or, skills only (manual):**
 

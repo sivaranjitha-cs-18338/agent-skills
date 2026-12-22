@@ -51,7 +51,7 @@ jobs:
 
             | Artifact | Contents |
             |----------|----------|
-            | `catalyst-agent-skills.zip` | Full repository (excludes `.git` and `.github/workflows`; includes the marketplace files in `.claude-plugin`, `.agents/plugins` and `.github/plugin`) |
+            | `catalyst-agent-skills.zip` | Full repository (excludes `.git` and `.github/workflows`; includes the marketplace files in `.claude-plugin`, `.cursor-plugin`, `.agents/plugins` and `.github/plugin`) |
             | `catalyst-skills-only.zip` | Skill folders + `README.md` at root (no `skills/` wrapper) |
           files: |
             catalyst-agent-skills.zip

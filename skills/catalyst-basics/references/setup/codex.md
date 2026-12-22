@@ -22,6 +22,8 @@ Catalyst MCP is region-specific for compliance and there is no default: the endp
 
 The `CatalystbyZoho_*` operations are not listed as tools. They are `tool_name` values passed to `ZohoMCP_executeTool`.
 
+There is no environment variable and no plugin settings form for the data center in Codex. The plugin's `urlTemplates` offer the per-DC URL shapes, and the URL you pick at activation is what gets stored — in both the Codex CLI and the Codex app.
+
 ## Common Errors (Codex)
 
 See `setup-common.md` for errors common to all clients. Codex-specific:
