@@ -2,7 +2,7 @@
   "mcpServers": {
     "zcatalyst": {
       "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.${DC_DOMAIN:-in}/mcp/message"
+      "url": "https://zcatalyst.zohomcp.${user_config.dc_domain}/mcp/message"
     }
   }
 }

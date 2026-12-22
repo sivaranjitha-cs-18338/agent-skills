@@ -196,7 +196,7 @@ To let the AI manage Catalyst infrastructure (create tables, query data, manage 
 4. Copy your MCP server URL: go to the **Connect tab** → **Server URL** field (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
 5. Add it to your tool's MCP config (the plugin already ships Catalyst's regional MCP servers; use this only for a custom server)
 
-> **Note:** Claude Code gets one `zcatalyst` server whose host is `${DC_DOMAIN:-in}` (IN when `DC_DOMAIN` is unset); export `DC_DOMAIN` before starting Claude Code, or run the `switch-dc` command. GitHub Copilot also ships one `zcatalyst` server, with its host taken from the `DC_DOMAIN` environment variable (export it before starting Copilot). Cursor ships one `zcatalyst` server whose host is `${DC_DOMAIN:-in}` (IN when `DC_DOMAIN` is unset). Codex ships one `zcatalyst` server declared as an OpenAI plugin template, and you enter the URL for your DC. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
+> **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. GitHub Copilot also ships one `zcatalyst` server, with its host taken from the `DC_DOMAIN` environment variable (export it before starting Copilot). Cursor ships one `zcatalyst` server whose host is `${DC_DOMAIN:-in}` (IN when `DC_DOMAIN` is unset). Codex ships one `zcatalyst` server declared as an OpenAI plugin template, and you enter the URL for your DC. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
 See `skills/catalyst-zoho-mcp/references/zoho-mcp.md` for detailed setup and verification steps.
 

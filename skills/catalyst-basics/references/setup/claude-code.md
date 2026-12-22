@@ -48,7 +48,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
 }
 ```
 
-Alternatively, copy `platforms/claude/.mcp.json` from this repo into your project root and replace `${DC_DOMAIN:-in}` in the URL with your data center's domain (for example `in`).
+Alternatively, copy `platforms/claude/.mcp.json` from this repo into your project root and replace `${user_config.dc_domain}` in the URL with your data center's domain (for example `in`).
 
 After saving, restart Claude. Confirm MCP is connected by looking for the `ZohoMCP_*` meta-tools in the tool list. `CatalystbyZoho_*` operations are not listed; they are invoked through `ZohoMCP_executeTool`.
 
