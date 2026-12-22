@@ -1,6 +1,6 @@
 ---
 name: catalyst-switch-dc
-description: "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex sets its server URL from the plugin's URL template; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'."
+description: "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex enables one zcatalyst-<dc> server; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'."
 metadata:
   version: "2.0.0"
 ---
@@ -20,5 +20,5 @@ Use this skill for: "switch Catalyst DC", "change MCP region", "connect to IN DC
 
 | Reference | Load when the query is about... |
 |-----------|---------------------------------|
-| `references/codex-switch.md` | Choosing or changing the data center URL in Codex: safety rules, URL templates, errors |
+| `references/codex-switch.md` | Choosing or changing the enabled `zcatalyst-<dc>` server in Codex: safety rules, config.toml policy, errors |
 | `../catalyst-zoho-mcp/references/dc-switching.md` | The DC and endpoint table, and switching steps for every other client |

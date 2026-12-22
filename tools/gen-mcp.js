@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Generates the MCP configs (platforms/claude/.mcp.json for Claude Code: one server driven by
-// userConfig; platforms/cursor/.mcp.json: one server per Catalyst data center;
-// platforms/copilot: one server driven by the DC_DOMAIN environment variable; platforms/codex: one
-// plugin-template server) and verifies the DC URLs in dc-switching.md and zoho-mcp.md match them.
+// userConfig; platforms/cursor/.mcp.json and platforms/codex/.mcp.json: one server per Catalyst
+// data center; platforms/copilot: one server driven by the DC_DOMAIN environment variable) and
+// verifies the DC URLs in dc-switching.md and zoho-mcp.md match them.
 // Usage: node tools/gen-mcp.js [--check]
 const fs = require('fs');
 const path = require('path');
@@ -26,9 +26,10 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
 // Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
 // server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
-// does the same with a `variables` entry; Cursor gets one literal server per DC (no enable flag,
-// so the user turns on one); Codex gets one plugin-template server; Copilot reads ${DC_DOMAIN}
-// from the environment.
+// does the same with a `variables` entry; Cursor and Codex get one literal server per DC
+// because they do not expand variables in `url`. Cursor has no per-server enable flag, so
+// the user turns on one. Codex ships `enabled` flags: IN on, the other seven off. Copilot
+// reads ${DC_DOMAIN} from the environment.
 const multi = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
@@ -39,30 +40,27 @@ const multi = JSON.stringify(
   2
 ) + '\n';
 
-// Codex: one OpenAI plugin-template server. Codex cannot expand variables in `url`, so the
-// user supplies the real endpoint at activation; it must match one urlTemplate. `dc` covers
-// the single-label TLDs and `cc` covers com.au. `url` is only an illustrative example. The file
-// carries no `$schema`: the Codex package is declared through .codex-plugin/plugin.json, which is
-// not an Agent Plugins 1.0 manifest either. `http_headers` identifies the client to Zoho MCP.
+// Codex: one literal server per DC. Codex cannot expand variables in `url`. IN is enabled;
+// the other seven start disabled so a fresh install connects to IN only. Switching DC means
+// enabling `zcatalyst-<dc>` in Codex plugin policy (`plugins.<id>.mcp_servers` in
+// ~/.codex/config.toml) and disabling the rest. The file carries no `$schema`: the Codex
+// package is declared through .codex-plugin/plugin.json, which is not an Agent Plugins 1.0
+// manifest either. `http_headers` identifies the client to Zoho MCP.
 const codex = JSON.stringify(
   {
-    mcpServers: {
-      zcatalyst: {
-        type: 'streamable-http',
-        url: url('in'),
-        extensions: {
-          'com.openai': {
-            urlTemplates: ['https://zcatalyst.zohomcp.{dc}/mcp/message', 'https://zcatalyst.zohomcp.com.{cc}/mcp/message'],
-            templateHelpUrls: {
-              serverUrlGuide:
-                'https://github.com/catalystbyzoho/agent-skills/blob/main/skills/catalyst-zoho-mcp/references/dc-switching.md',
-            },
-            auth: { type: 'oauth', client: { mode: 'dcr' } },
-          },
-        },
-        http_headers: { 'X-ZMCP-Client': 'codex' },
-      },
-    },
+    mcpServers: Object.fromEntries(
+      DCS.map(([dc, tld]) => {
+        const name = `zcatalyst-${dc.toLowerCase()}`;
+        const server = {
+          type: 'streamable-http',
+          url: url(tld),
+          http_headers: { 'X-ZMCP-Client': 'codex' },
+        };
+        if (dc !== 'IN') server.enabled = false;
+        else server.enabled = true;
+        return [name, server];
+      })
+    ),
   },
   null,
   2

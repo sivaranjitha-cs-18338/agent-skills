@@ -6,10 +6,10 @@ Use this reference when the user wants to switch the Catalyst MCP server to a di
 
 ## DC URL Map
 
-Cursor ships one server per DC, so its server name carries the DC suffix. Every other client ships a single server named `zcatalyst`.
+Cursor and Codex ship one server per DC, so their server name carries the DC suffix. Every other client ships a single server named `zcatalyst`.
 
-| DC | Region | Cursor server name | MCP URL |
-|----|--------|--------------------|---------|
+| DC | Region | Cursor / Codex server name | MCP URL |
+|----|--------|----------------------------|---------|
 | US | United States | `zcatalyst-us` | `https://zcatalyst.zohomcp.com/mcp/message` |
 | EU | Europe | `zcatalyst-eu` | `https://zcatalyst.zohomcp.eu/mcp/message` |
 | IN | India | `zcatalyst-in` | `https://zcatalyst.zohomcp.in/mcp/message` |
@@ -23,7 +23,7 @@ Cursor ships one server per DC, so its server name carries the DC suffix. Every 
 
 ## How Switching Works
 
-Cursor ships one MCP server per data center in `platforms/cursor/.mcp.json`, named `zcatalyst-<dc>` (`zcatalyst-in`, `zcatalyst-us`, and so on), because Cursor does not expand variables in `url`. Cursor has no per-server enable flag in the plugin file, so all eight servers are listed and the user must enable only their own DC's server and turn off the rest, or the regional tool sets are duplicated. Codex ships one `zcatalyst` server declared as an OpenAI plugin template (`platforms/codex/.mcp.json`) with the URL templates `https://zcatalyst.zohomcp.{dc}/mcp/message` and `https://zcatalyst.zohomcp.com.{cc}/mcp/message`; the user sets the real URL for their DC when activating the plugin. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting, GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable, and Antigravity ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` plugin variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
+Cursor ships one MCP server per data center in `platforms/cursor/.mcp.json`, named `zcatalyst-<dc>` (`zcatalyst-in`, `zcatalyst-us`, and so on), because Cursor does not expand variables in `url`. Cursor has no per-server enable flag in the plugin file, so all eight servers are listed and the user must enable only their own DC's server and turn off the rest, or the regional tool sets are duplicated. Codex ships the same eight literal servers in `platforms/codex/.mcp.json`, with `zcatalyst-in` enabled and the other seven disabled. Switching Codex DC means enabling the matching server and disabling the rest in `~/.codex/config.toml`. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting, GitHub Copilot ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` environment variable, and Antigravity ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` plugin variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
 
 1. Resolve the DC. Valid values: US, EU, IN, AU, CA, SA, JP, UAE (case-insensitive). If the user did not name one, ask; never infer it from location or a previous session. Reject unsupported values.
 2. State the server name and URL from the table above.
@@ -74,7 +74,7 @@ The single `zcatalyst` server (shown as `catalyst-by-zoho_zcatalyst`) uses `http
 
 ## Codex
 
-Load the `catalyst-switch-dc` skill. The DC is the server URL the user entered for the plugin (it must match a URL template from the table above), so switching means editing that URL in Codex's plugin settings and re-authorizing. Do not edit the plugin's `.mcp.json`. Restart Codex afterwards so the tool list is rebuilt.
+Load the `catalyst-switch-dc` skill. It enables exactly one regional server through plugin-scoped policy in `~/.codex/config.toml`. Do not edit the plugin's `.mcp.json`. Restart Codex afterwards so the tool list is rebuilt.
 
 ---
 
@@ -90,7 +90,7 @@ Add a single `zcatalyst` server with the DC's URL in the client's own MCP config
 
 ## What to Tell the User After Switching
 
-- The active DC is now `<new-dc>` (server `zcatalyst-<dc>` in Cursor, `zcatalyst` elsewhere).
+- The active DC is now `<new-dc>` (server `zcatalyst-<dc>` in Cursor and Codex, `zcatalyst` elsewhere).
 - You'll be prompted to log in to your Zoho account for the new DC. This is expected.
 - Your session on the old DC is not affected.
 - Until authentication completes, only `authenticate` and `complete_authentication` tools will be visible.
@@ -101,7 +101,7 @@ Add a single `zcatalyst` server with the DC's URL in the client's own MCP config
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| Empty org list or wrong org after switching (Cursor) | More than one `zcatalyst-*` server is enabled, or the wrong DC is enabled | Enable only the server for the account's DC and disable the rest |
+| Empty org list or wrong org after switching (Cursor or Codex) | More than one `zcatalyst-*` server is enabled, or the wrong DC is enabled | Enable only the server for the account's DC and disable the rest |
 | Empty org list or wrong org after switching (other clients) | `DC_DOMAIN` or the plugin DC setting does not match the account DC | Set `DC_DOMAIN` or the client's DC setting to the account's domain, restart the client, and complete OAuth for that DC |
 | Only `authenticate` tool visible after switch | Not yet authorized on the new DC | Complete the browser login flow for that server |
 | Switch has no effect | Client has not refreshed its tool list | Restart or reload the client |

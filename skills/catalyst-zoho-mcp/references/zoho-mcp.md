@@ -142,7 +142,7 @@ The tools available depend on which Catalyst tools are configured in your Zoho M
 > - If a list/get is genuinely needed, surface only non-secret fields: `cron_name`, `id`, the `url` path, schedule, `cron_status`.
 > - Never place header secret values inside an MCP tool-call prompt either — read them from local app config at call time only.
 
-For the full catalog of available tools, check your AI client's tool list after connecting — all tools shown with the `CatalystbyZoho_` prefix are available to use.
+For the full catalog of available tools, call `ZohoMCP_listTools` after connecting. The `CatalystbyZoho_*` names are `tool_name` values for `ZohoMCP_executeTool`, not entries in the visible tool list.
 
 ---
 
@@ -163,7 +163,7 @@ When an AI agent needs to create or manage Catalyst infrastructure (tables, cach
 Need to create Catalyst infrastructure?
         │
         ▼
-Are CatalystbyZoho_* tools visible in tool list?
+Are ZohoMCP_* meta-tools visible in tool list?
         │
    YES──┘──NO
    │          │
@@ -205,8 +205,8 @@ CatalystbyZoho_Create_Table({
 
 Before instructing a user to open the Catalyst Console for any infrastructure task:
 
-1. Check if `CatalystbyZoho_*` tools are in the available tool list
-2. If YES → use the appropriate `CatalystbyZoho_*` tool directly
+1. Check if the `ZohoMCP_*` meta-tools are in the available tool list
+2. If YES → call the appropriate `CatalystbyZoho_*` operation through `ZohoMCP_executeTool`
 3. If NO → load `references/zoho-mcp.md` and guide the user through MCP setup first
 4. Only after exhausting MCP options → provide manual Console instructions
 
@@ -283,7 +283,7 @@ Guessing the legacy shape instead produces `jobpool Name and Id cannot be null`,
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| `CatalystbyZoho_*` tools not showing | MCP server not connected or URL wrong | Verify URL in client config; restart client after saving |
+| `ZohoMCP_*` meta-tools not showing | MCP server not connected or URL wrong | Verify URL in client config; restart client after saving. `CatalystbyZoho_*` names are not listed as tools. |
 | `PERMISSION_NEEDED` on table operations | Project context not set | Run `CatalystbyZoho_List_All_Organizations` → `List_All_Projects` first |
 | Operations applying to wrong project | Skipped pre-flight | Always run the org → project → verify sequence before any operation |
 | MCP server shows red/error *(Option B)* | Token expired or URL invalid | Regenerate the authenticated URL at mcp.zoho.com |

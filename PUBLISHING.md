@@ -81,8 +81,9 @@ explicit step after approval.
 Note the two-speed update model: once published, changes to the MCP server are picked up
 automatically, but changes to plugin metadata or skills need a new ZIP.
 
-Requirements met in the repo: `.codex-plugin/plugin.json` with `urlTemplates` for all eight data
-centers, `privacyPolicyURL`, a logo and a composer icon.
+Requirements met in the repo: `.codex-plugin/plugin.json` pointing at eight literal `zcatalyst-<dc>`
+MCP servers (`zcatalyst-in` enabled, the other seven disabled), `privacyPolicyURL`, a logo and a
+composer icon.
 
 Requirements a maintainer must supply: an OpenAI organization with completed individual or
 business verification, the Apps Management Write permission (organization owners have it), and

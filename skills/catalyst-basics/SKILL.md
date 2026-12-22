@@ -14,11 +14,7 @@ metadata:
 ## How It Works
 
 1. **MCP check first** — Before reading any local files, look for the `ZohoMCP_*` meta-tools. If available, use MCP to get resource IDs instead of asking the user, after the readiness gate in step 5 has confirmed the org and project.
-2. **Account alignment check — do this before `catalyst init`** — MCP and CLI can be authenticated as different accounts. Before running `catalyst init --org <id>`, verify they match:
-   ```bash
-   catalyst whoami
-   ```
-   Compare the org name shown to the result of `CatalystbyZoho_List_All_Organizations`. If they differ, run `catalyst login --force` to re-authenticate the CLI before proceeding.
+2. **Account alignment check — do this before `catalyst init`** — MCP and CLI can be authenticated as different accounts. Before running `catalyst init --org <id>`, verify they match. On CLI 2.x run `catalyst status --json`; on CLI 1.x run `catalyst whoami`. Compare that account to the org returned by `CatalystbyZoho_List_All_Organizations` through `ZohoMCP_executeTool`. If they differ, run `catalyst login --force` to re-authenticate the CLI before proceeding.
 3. **New to Catalyst?** — If the user is setting up Catalyst for the first time or asking "how do I start", load `references/quick-start.md` for the full walkthrough.
 4. **Console navigation** — If the user asks how to find IDs, create tables, set permissions, or configure CORS in the console, load `references/console-ui-guide.md`.
 5. **Pre-flight (before any project-mutating work, including `catalyst init`)** — Load `references/preflight.md` and follow it: it is the single readiness sequence (reconcile `.catalystrc` with MCP, or resolve and confirm the org and project with the user). Then confirm `.catalystrc` and `catalyst.json` exist; if missing, run `catalyst init` non-interactively with the confirmed IDs. Never use interactive `catalyst init`.
@@ -35,11 +31,10 @@ Use this skill for: "how do I start a Catalyst project", "what is .catalystrc", 
 
 **Before reading `.catalystrc`, asking the user for IDs, or doing anything project-related — check whether Zoho MCP tools are available in your tool list.**
 
-Look for tools prefixed with `CatalystbyZoho_` (e.g., `CatalystbyZoho_List_All_Projects`, `CatalystbyZoho_List_All_Tables`).
+Look for the `ZohoMCP_*` meta-tools (`ZohoMCP_getSchema`, `ZohoMCP_executeTool`, `ZohoMCP_listTools`, `ZohoMCP_getFeatures`). `CatalystbyZoho_*` names are `tool_name` values passed to `ZohoMCP_executeTool`, not visible tools.
 
-**If MCP tools ARE available:**
-- Use `CatalystbyZoho_List_All_Organizations` to get the org ID
-- Use `CatalystbyZoho_List_All_Projects` to get the project ID
+**If the `ZohoMCP_*` meta-tools ARE available:**
+- Follow `references/preflight.md` to resolve and confirm the org and project. Call `CatalystbyZoho_List_All_Organizations` and `CatalystbyZoho_List_All_Projects` through `ZohoMCP_executeTool` only as that gate directs.
 - Use MCP tools to fetch table names, bucket names, ZAIDs, and all other project details directly — do NOT ask the user to copy-paste IDs from the console
 
 **If MCP tools are NOT available:**
@@ -66,6 +61,6 @@ Load the relevant reference file for detailed information:
 | `references/setup/antigravity.md` | Installing the plugin, hooks, and connecting Zoho MCP in Google Antigravity |
 | `references/setup/github-copilot.md` | Installing skills and connecting Zoho MCP in GitHub Copilot (VS Code) |
 | `references/setup/vscode.md` | VS Code + GitHub Copilot Chat verification and troubleshooting |
-| `references/setup/codex.md` | Installing the Catalyst plugin in Codex; regional MCP endpoints bundled, no URL to paste |
+| `references/setup/codex.md` | Installing the Catalyst plugin in Codex; `zcatalyst-in` is enabled by default |
 | `references/preflight.md` | Workspace readiness gate — the single readiness sequence (org, project, `.catalystrc`) before working on a Catalyst project |
 

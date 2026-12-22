@@ -10,7 +10,7 @@
 ## MCP Tool Usage
 
 - Leverage Catalyst services for serverless compute, relational data storage, object storage, AI/ML, and workflow orchestration.
-- When Zoho MCP tools (`CatalystbyZoho_*`) are available in your tool list, use them for infrastructure operations (create tables, query data, manage buckets/cache) instead of asking the user to do it manually in the console.
+- When the `ZohoMCP_*` meta-tools are available in your tool list, use them for infrastructure operations (create tables, query data, manage buckets/cache) instead of asking the user to do it manually in the console. `CatalystbyZoho_*` names are `tool_name` values passed to `ZohoMCP_executeTool`.
 - **MCP connect/fallback (Antigravity and other clients exposing meta-tools):** the visible tools may be `ZohoMCP_*` (`getSchema`, `executeTool`, `listTools`, `getFeatures`); `CatalystbyZoho_*` names are passed as `tool_name` to `ZohoMCP_executeTool`. For resource operations, or when a `catalyst` CLI command fails, call `ZohoMCP_listTools` once — this triggers the one-time Zoho login if the server isn't authorized yet. Don't conclude MCP is unavailable, or print manual setup steps, before trying it.
 - **Mandatory MCP pre-flight:** follow the readiness gate in `skills/catalyst-basics/references/preflight.md` before any MCP operation. With a `.catalystrc`, reconcile it with `Get_Project_By_Id`. Without one, list organizations and projects, always confirm the org and project with the user (even when only one exists), then run `List_All_Tables` to verify access before any write.
 - Always default to `"Development"` environment unless the user explicitly requests production.

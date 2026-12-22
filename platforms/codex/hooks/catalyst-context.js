@@ -66,11 +66,14 @@ function timeLeft() {
   return BUDGET_MS - (Date.now() - STARTED_AT);
 }
 
+let probeCwd;
+
 function runCmd(cmd, timeoutMs) {
   const left = timeLeft();
   if (left <= 0) return null;
   try {
     const out = execSync(cmd, {
+      cwd: probeCwd,
       timeout: Math.min(timeoutMs, left),
       stdio: ['ignore', 'pipe', 'pipe'],
       encoding: 'utf8',
@@ -78,12 +81,30 @@ function runCmd(cmd, timeoutMs) {
     });
     return (out || '').trim();
   } catch (e) {
-    // Some tools exit non-zero yet still print a usable version string, but a
-    // shell's own "not found" (exit 127, or 9009 on Windows) is not a result.
-    const out = e && e.stdout ? e.stdout.toString().trim() : '';
+    // A missing executable is not a result: POSIX 127, Windows 9009, or a
+    // redirected "not recognized" message. A failed probe counts only when the
+    // output looks like a version or a JSON status document.
     if (e && (e.status === 127 || e.status === 9009)) return null;
-    return out || null;
+    const stdout = e && e.stdout ? e.stdout.toString().trim() : '';
+    const stderr = e && e.stderr ? e.stderr.toString().trim() : '';
+    const combined = [stdout, stderr].filter(Boolean).join('\n');
+    if (!combined) return null;
+    if (/not recognized|command not found|is not recognized|No such file or directory/i.test(combined)
+        && !/\d+\.\d+/.test(combined) && combined[0] !== '{') return null;
+    if (/\d+\.\d+/.test(combined) || combined.trim().startsWith('{')) return stdout || stderr;
+    return null;
   }
+}
+
+
+function configSetRemedy(cliVer, assignment) {
+  return cliVer && cliVer[0] >= 2
+    ? 'catalyst config set ' + assignment
+    : 'catalyst config:set ' + assignment;
+}
+
+function functionsExecuteLabel(cliVer) {
+  return cliVer && cliVer[0] >= 2 ? 'functions execute' : 'functions:execute';
 }
 
 function parseSemver(s) {
@@ -117,12 +138,16 @@ function statusProjectNotes(status, rcSel, selectionNote) {
     notes.push(`Note: ${selectionNote}. Confirm the active project and environment with the user before any operation.`);
   }
   const p = status && status.project;
+  if (status && !p) {
+    notes.push('Note: catalyst status --json did not report an active project. Confirm the project and environment with the user before any operation.');
+    return notes;
+  }
   if (!p) return notes;
   const sameProject = !p.id || !rcSel.projectId || p.id === rcSel.projectId;
   const sameEnv = !p.environment || !rcSel.envName || p.environment.toLowerCase() === rcSel.envName.toLowerCase();
   if (!sameProject || !sameEnv) {
     notes.push(
-      `WARNING: the Catalyst CLI reports project ${p.name || ''} (${p.id || 'unknown'}) in environment ${p.environment || 'unknown'}, which differs from the .catalystrc selection shown above. Treat the CLI's values as authoritative and confirm with the user before any operation.`
+      `WARNING: the Catalyst CLI reports project ${p.name || ''} (${p.id || 'unknown'}) in environment ${p.environment || 'unknown'}, which differs from the .catalystrc selection (${rcSel.projectId || 'unknown'}, ${rcSel.envName || 'unknown'}). The CLI values are shown above and are authoritative; confirm with the user before any operation.`
     );
   }
   if (p.environment && /prod|live/i.test(p.environment) && !rcSel.isProduction) {
@@ -304,8 +329,8 @@ function runPrereqChecks(root) {
   if (nodeRaw === null) {
     issues.push({
       level: 'blocker',
-      user: "Node.js not found on PATH — the Catalyst CLI requires Node 20+.",
-      codex: 'Node.js is not on PATH. The Catalyst CLI cannot run. Guide the user to install Node 20+ before any CLI/scaffold step.',
+      user: "Node.js not found on PATH — Catalyst CLI 1.x needs Node 20+, and CLI 2.x needs Node 24.15.0 or later.",
+      codex: 'Node.js is not on PATH. The Catalyst CLI cannot run. Guide the user to install Node 20+ for CLI 1.x, or Node 24.15.0 or later for CLI 2.x, before any CLI/scaffold step.',
     });
   } else if (Number.isFinite(nodeMajor) && nodeMajor < MIN_NODE_MAJOR) {
     issues.push({
@@ -334,7 +359,7 @@ function runPrereqChecks(root) {
     } else {
       issues.push({
         level: 'blocker',
-        user: "Catalyst CLI not found on PATH — install with: npm i -g zcatalyst-cli (needs Node 20+).",
+        user: "Catalyst CLI not found on PATH — install with: npm i -g zcatalyst-cli (CLI 1.x needs Node 20+; CLI 2.x needs Node 24.15.0 or later).",
         codex: 'The Catalyst CLI is not installed / not on PATH. Do NOT attempt catalyst commands; guide the user to run `npm i -g zcatalyst-cli` first.',
       });
     }
@@ -415,13 +440,13 @@ function runPrereqChecks(root) {
     if (configuredButMissing(cfg)) {
       issues.push({
         level: 'warn',
-        user: `A component targets node${need.node}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: catalyst config:set ${key}.bin=<path-to-node${need.node}>`,
+        user: `A component targets node${need.node}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: ${configSetRemedy(cliVer, key + '.bin=<path-to-node' + need.node + '>')}`,
         codex: `node${need.node} is mapped via CLI config '${key}.bin' to a missing path (${cfg}); local serve/execute for that component will fail until the path is corrected or node${need.node} is on PATH.`,
       });
     } else if (!cfg && Number.isFinite(nodeMajor) && nodeMajor !== null && nodeMajor < need.node) {
       issues.push({
         level: 'warn',
-        user: `A component targets node${need.node} but Node ${nodeRaw} is installed and no '${key}.bin' override is set. Install node${need.node}, or run: catalyst config:set ${key}.bin=<path-to-node${need.node}>`,
+        user: `A component targets node${need.node} but Node ${nodeRaw} is installed and no '${key}.bin' override is set. Install node${need.node}, or run: ${configSetRemedy(cliVer, key + '.bin=<path-to-node' + need.node + '>')}`,
         codex: `A component declares node${need.node}; installed Node is ${nodeRaw} with no CLI '${key}.bin' override. Local execution may diverge from / fail against the deploy runtime.`,
       });
     }
@@ -433,14 +458,14 @@ function runPrereqChecks(root) {
     if (configuredButMissing(cfg)) {
       issues.push({
         level: 'warn',
-        user: `A component declares java${need.java}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: catalyst config:set ${key}.bin=<path>`,
+        user: `A component declares java${need.java}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: ${configSetRemedy(cliVer, key + '.bin=<path>')}`,
         codex: `java${need.java} is mapped via CLI config '${key}.bin' to a missing path (${cfg}); serve/execute for that component will fail until corrected.`,
       });
     } else if (!cfg && runCmd('java -version 2>&1', 6000) === null && timeLeft() > 0) {
       issues.push({
         level: 'warn',
-        user: `A component declares java${need.java} but 'java' is not on PATH and no '${key}.bin' override is set. Install a JDK, or run: catalyst config:set ${key}.bin=<path>`,
-        codex: `A Java stack (java${need.java}) is declared locally, 'java' is not on PATH, and no CLI '${key}.bin' override exists. catalyst serve / functions:execute for that component will fail.`,
+        user: `A component declares java${need.java} but 'java' is not on PATH and no '${key}.bin' override is set. Install a JDK, or run: ${configSetRemedy(cliVer, key + '.bin=<path>')}`,
+        codex: `A Java stack (java${need.java}) is declared locally, 'java' is not on PATH, and no CLI '${key}.bin' override exists. catalyst serve / ${functionsExecuteLabel(cliVer)} for that component will fail.`,
       });
     }
   }
@@ -453,14 +478,14 @@ function runPrereqChecks(root) {
     if (configuredButMissing(cfg)) {
       issues.push({
         level: 'warn',
-        user: `A component declares ${pyLabel}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: catalyst config:set ${key}.bin=<path>`,
+        user: `A component declares ${pyLabel}; CLI override '${key}.bin=${cfg}' points to a path that no longer exists. Fix: ${configSetRemedy(cliVer, key + '.bin=<path>')}`,
         codex: `${pyLabel} is mapped via CLI config '${key}.bin' to a missing path (${cfg}); serve/execute for that component will fail until corrected.`,
       });
     } else if (!cfg && runCmd('python3 --version 2>&1', 6000) === null && runCmd('python --version 2>&1', 6000) === null && timeLeft() > 0) {
       issues.push({
         level: 'warn',
-        user: `A component declares ${pyLabel} but no 'python3' is on PATH and no '${key}.bin' override is set. Install Python, or run: catalyst config:set ${key}.bin=<path>`,
-        codex: `A Python stack (${pyLabel}) is declared locally, no python3 is on PATH, and no CLI '${key}.bin' override exists. catalyst serve / functions:execute for that component will fail.`,
+        user: `A component declares ${pyLabel} but no 'python3' is on PATH and no '${key}.bin' override is set. Install Python, or run: ${configSetRemedy(cliVer, key + '.bin=<path>')}`,
+        codex: `A Python stack (${pyLabel}) is declared locally, no python3 is on PATH, and no CLI '${key}.bin' override exists. catalyst serve / ${functionsExecuteLabel(cliVer)} for that component will fail.`,
       });
     }
   }
@@ -519,6 +544,7 @@ function main() {
   if (!rc) return; // malformed rc — don't guess, stay silent
 
   const projectRoot = path.dirname(rcPath);
+  probeCwd = projectRoot;
 
   const projects = (Array.isArray(rc.projects) ? rc.projects : []).filter((p) => p && typeof p === 'object');
   if (projects.length === 0) return;
@@ -541,23 +567,46 @@ function main() {
   }
   const selectionNote = selectionNotes.join('; ');
 
-  const projectId = project.id || '';
-  const projectName = project.name || '';
+  const rcProjectId = project.id || '';
+  const rcProjectName = project.name || '';
   const orgId = env.id || ''; // Catalyst stores the org ID in env[].id
-  const envName = env.name || '';
+  const rcEnvName = env.name || '';
   const envType = env.type || '';
   const domain = (project.domain && project.domain.name) || '';
   const timezone = project.timezone || '';
 
-  if (!projectId && !orgId) return;
+  if (!rcProjectId && !orgId) return;
+
+  // Prerequisite check first so CLI 2.x status can supply the displayed project.
+  let issues = [];
+  try {
+    issues = runPrereqChecks(projectRoot).issues;
+  } catch (e) {
+    issues = [];
+  }
+
+  let projectId = rcProjectId;
+  let projectName = rcProjectName;
+  let envName = rcEnvName;
+  const statusProject = statusCache && statusCache.project && typeof statusCache.project === 'object'
+    ? statusCache.project
+    : null;
+  if (statusProject) {
+    if (statusProject.id) projectId = String(statusProject.id);
+    if (statusProject.name) projectName = String(statusProject.name);
+    if (statusProject.environment) envName = String(statusProject.environment);
+  }
 
   // Treat the active environment as production when either the CLI-provided
   // type or the human name signals it. Kept intentionally loose so that a
   // "Production", "prod", or "Live" environment all escalate the warning.
+  const rcIsProduction = /prod|live/i.test(`${envType} ${rcEnvName}`);
   const isProduction = /prod|live/i.test(`${envType} ${envName}`);
 
   const lines = [
-    'Catalyst workspace detected (.catalystrc) — the active org/project are read from it:',
+    statusProject
+      ? 'Catalyst workspace detected — project and environment come from catalyst status --json; org ID comes from .catalystrc:'
+      : 'Catalyst workspace detected (.catalystrc) — the active org/project are read from it:',
     `- Org ID: ${orgId || '(unknown)'}`,
     `- Project: ${projectName || '(unnamed)'} (project_id=${projectId || 'unknown'})`,
     `- Environment: ${envName || 'Development'}${isProduction ? ' (PRODUCTION)' : ''}`,
@@ -581,25 +630,18 @@ function main() {
   }
   if (mcp.found) {
     lines.push(
-      `MCP: ${mcp.definitions.length} Catalyst server definition(s) were found via ${mcp.source} .mcp.json. The plugin declares one server whose URL template is filled with the user's data center when the plugin is activated; the hook cannot read that choice. Definitions are not proof of connectivity or authentication. Before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools.`
+      `MCP: ${mcp.definitions.length} Catalyst server definition(s) were found via ${mcp.source} .mcp.json. The plugin ships one zcatalyst-<dc> server per data center; zcatalyst-in is enabled by default and the others start disabled. Effective enablement is the Codex plugin policy in ~/.codex/config.toml. Definitions are not proof of connectivity or authentication. Before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools.`
     );
   } else {
     lines.push(
-      'MCP: no Catalyst server definition was found in the .mcp.json files this hook can see (project or plugin). This is NOT authoritative — it may be configured in global/user settings. Before any MCP resource operation, confirm the ZohoMCP_* meta-tools are present. If they are absent, load the catalyst-switch-dc skill and guide the user to set their data center URL.'
+      'MCP: no Catalyst server definition was found in the .mcp.json files this hook can see (project or plugin). This is NOT authoritative — it may be configured in global/user settings. Before any MCP resource operation, confirm the ZohoMCP_* meta-tools are present. If they are absent, load the catalyst-switch-dc skill and guide the user through explicit regional setup.'
     );
   }
   lines.push(
-    'MCP data center: the endpoint is the URL the user entered for the Catalyst plugin, and the hook cannot read it. Do not infer a data center. If List_All_Organizations returns empty or the wrong org, load the catalyst-switch-dc skill and have the user confirm their data center URL.'
+    'MCP data center: a fresh install uses IN (zcatalyst-in) unless ~/.codex/config.toml enables a different zcatalyst-<dc> server. Do not infer a data center. If List_All_Organizations returns empty or the wrong org, load the catalyst-switch-dc skill and have the user confirm their data center.'
   );
 
-  // Prerequisite check — never let it throw into session startup.
-  let issues = [];
-  try {
-    issues = runPrereqChecks(projectRoot).issues;
-  } catch (e) {
-    issues = [];
-  }
-  const statusNotes = statusProjectNotes(statusCache, { projectId, envName, isProduction }, selectionNote);
+  const statusNotes = statusProjectNotes(statusCache, { projectId: rcProjectId, envName: rcEnvName, isProduction: rcIsProduction }, selectionNote);
   lines.push(...statusNotes);
 
   const blockers = issues.filter((i) => i.level === 'blocker');

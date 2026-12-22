@@ -75,8 +75,10 @@ choice with the user before verifying or operating:
 | **Environment** | `projects[].env[].name` (and `type`) |
 | **Domain** | `projects[].domain.name` |
 
+On CLI 2.x, also read `catalyst status --json`. When `data.project` is present, treat its `id`, `name`, and `environment` as the CLI's active project. If those values disagree with `.catalystrc`, or `data.project` is null, confirm the project and environment with the user before operating.
+
 **Then reconcile with MCP** — call the get-project-by-id tool (`CatalystbyZoho_Get_Project_By_Id`)
-with the project ID and org read from `.catalystrc`:
+with the confirmed project ID and org:
 
 - **Returns the project** → the CLI and the MCP account agree. Context is ready; use this
   org/project as the baseline for the whole session. Do **not** additionally run
@@ -153,12 +155,10 @@ and they hand off cleanly:
 |---|---|---|
 | When | Once, at session start | Once per session, before the first MCP operation (re-run only if context changes) |
 | Cost | Zero tool calls, no network | Makes MCP calls |
-| Can it verify? | **No** — hooks cannot call MCP; it only *reads* `.catalystrc` | **Yes** — runs the `Get_Project_By_Id` reconciliation |
+| Can it verify? | **No** — hooks cannot call MCP; they read `.catalystrc` and, on CLI 2.x, `catalyst status --json` | **Yes** — runs the `Get_Project_By_Id` reconciliation |
 | Delivers | The org/project/env **facts** + a live-resource / Production **safety banner** | The **verification** + fallback resolution |
 
-- The hook **primes**: it reads `.catalystrc` and injects the org/project/environment up front (so
-  this gate does not re-derive them) and raises the Production warning immediately. Its injected
-  text points the model here to complete the reconciliation before mutating.
+- The hook **primes**: it reads `.catalystrc` and, on CLI 2.x, overlays `catalyst status --json` project and environment, then injects those facts up front (so this gate does not re-derive them) and raises the Production warning immediately. Its injected text points the model here to complete the reconciliation before mutating.
 - This gate **verifies**: it performs the `Get_Project_By_Id` parity check the hook cannot, and
   resolves context from MCP when `.catalystrc` is absent.
 - **The gate does not depend on the hook.** When the hook is disabled, this gate still reads

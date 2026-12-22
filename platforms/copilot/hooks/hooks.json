@@ -1,13 +1,12 @@
 {
+  "version": 1,
   "hooks": {
-    "SessionStart": [
+    "sessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node -e \"const {spawnSync}=require('child_process');const path=require('path');const root=process.env.PLUGIN_ROOT||process.env.COPILOT_PLUGIN_ROOT||process.env.CLAUDE_PLUGIN_ROOT;if(!root){console.error('Catalyst Copilot hook: PLUGIN_ROOT, COPILOT_PLUGIN_ROOT and CLAUDE_PLUGIN_ROOT are unset');process.exit(1);}const result=spawnSync(process.execPath,[path.join(root,'platforms/copilot/hooks/catalyst-context.js')],{stdio:'inherit'});process.exit(result.status===null?1:result.status);\""
-          }
-        ]
+        "type": "command",
+        "bash": "root=\"${PLUGIN_ROOT:-${COPILOT_PLUGIN_ROOT:-$CLAUDE_PLUGIN_ROOT}}\"; if [ -z \"$root\" ]; then echo \"Catalyst Copilot hook: PLUGIN_ROOT, COPILOT_PLUGIN_ROOT and CLAUDE_PLUGIN_ROOT are unset\" >&2; exit 1; fi; node \"$root/platforms/copilot/hooks/catalyst-context.js\"",
+        "powershell": "$root = $env:PLUGIN_ROOT; if (-not $root) { $root = $env:COPILOT_PLUGIN_ROOT }; if (-not $root) { $root = $env:CLAUDE_PLUGIN_ROOT }; if (-not $root) { Write-Error 'Catalyst Copilot hook: PLUGIN_ROOT, COPILOT_PLUGIN_ROOT and CLAUDE_PLUGIN_ROOT are unset'; exit 1 }; node (Join-Path $root 'platforms/copilot/hooks/catalyst-context.js')",
+        "timeoutSec": 15
       }
     ]
   }

@@ -42,5 +42,24 @@ for (const [file, apply] of Object.entries(targets)) {
   }
 }
 
+// README install pins and the version badge follow manifest.source.json.
+const readmePath = path.join(root, 'README.md');
+const readmeBefore = fs.readFileSync(readmePath, 'utf8');
+const expectedPin = `v${src.version}`;
+const readmeAfter = readmeBefore
+  .replace(/v\d+\.\d+\.\d+/g, expectedPin)
+  .replace(/version-\d+\.\d+\.\d+/g, `version-${src.version}`)
+  .replace(/Version \d+\.\d+\.\d+/g, `Version ${src.version}`)
+  .replace(/badge\/version-\d+\.\d+\.\d+/g, `badge/version-${src.version}`);
+if (readmeAfter !== readmeBefore) {
+  if (check) {
+    console.error('out of sync: README.md version pins');
+    stale++;
+  } else {
+    fs.writeFileSync(readmePath, readmeAfter);
+    console.log('updated README.md');
+  }
+}
+
 if (check && stale) process.exit(1);
 if (check) console.log('all manifests in sync');

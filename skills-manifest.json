@@ -77,8 +77,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-basics/SKILL.md",
-          "digest": "sha256:48d255891fd07b1fab17a6b42b02d8bef4f0ae7f61106977e37c75c1bc7720bb",
-          "size": 7492
+          "digest": "sha256:cfef8006582a64119272b77393ddb3ab262fbb79090e4025b1587fa3cdb2baeb",
+          "size": 7757
         },
         {
           "uri": "skill://catalyst-basics/references/architecture.md",
@@ -97,18 +97,18 @@
         },
         {
           "uri": "skill://catalyst-basics/references/preflight.md",
-          "digest": "sha256:a7dac6d6fc02642bec7e88e30321a02fdb9e7e83653581aee6ceee37d87976f5",
-          "size": 12476
+          "digest": "sha256:88a0cc7c548a920b3f91c3872c698e83102409d43f3adf7c25b7646d14f78b1a",
+          "size": 12847
         },
         {
           "uri": "skill://catalyst-basics/references/project-basics.md",
-          "digest": "sha256:07c3a5ffe68f7704666168a2604ab3778416730ae32aea4491520de2b09bdb1b",
-          "size": 12178
+          "digest": "sha256:7b0fec5e08c43c37483b3534b4932b0d7eb47238f8e15f701353ba4574bd4aa9",
+          "size": 12434
         },
         {
           "uri": "skill://catalyst-basics/references/quick-start.md",
-          "digest": "sha256:713f4f475767b080c875c3c43bce7268dd893b8853d985d052437d8cb5a64fc3",
-          "size": 8769
+          "digest": "sha256:1452f37033411a2b92cf79d37cd5f4e1b95eaae7570790d01abff1b3164fd9bc",
+          "size": 9595
         },
         {
           "uri": "skill://catalyst-basics/references/secure-practices.md",
@@ -127,8 +127,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/codex.md",
-          "digest": "sha256:807584512b3156c15b14a38d615b22f14474a9501ac00460dfec699f5fb1d7be",
-          "size": 2563
+          "digest": "sha256:6ddcd562ff25817333763ca6cd61fd2115248f1eefb6004dc013dd7d2845efb0",
+          "size": 3360
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
@@ -164,8 +164,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-by-zoho/SKILL.md",
-          "digest": "sha256:03cb00ae7a0b4757cb2bfcc47305bc81dda28c08aaeca496184dcb5e80d98508",
-          "size": 17257
+          "digest": "sha256:7ac3e8536d9521a16fc7de5af7b5b4663d79466fd84861df76f38d7e5e54e58d",
+          "size": 18224
         },
         {
           "uri": "skill://catalyst-by-zoho/references/skill-feedback.md",
@@ -200,16 +200,16 @@
       "uri": "skill://catalyst-datastore/SKILL.md",
       "frontmatter": {
         "name": "catalyst-datastore",
-        "description": "Catalyst Data Store — relational cloud database with ZCQL, CRUD operations, table permissions, and result pagination. Requires MCP connection — check for CatalystbyZoho_* tools before any operation. Trigger on 'Data Store', 'ZCQL', 'create table', 'executeZCQLQuery', 'table permissions', 'ROWID', 'boolean column', 'boolean always true', 'truthy string', 'boolean stored as string', or 'DataStore data types'. You MUST load this skill whenever writing code that reads or writes Data Store data — ZCQL result wrapping, boolean-as-string behavior, and App User permissions are non-obvious and cause silent bugs if skipped.",
+        "description": "Catalyst Data Store — relational cloud database with ZCQL, CRUD operations, table permissions, and result pagination. Requires MCP connection — check for ZohoMCP_* meta-tools before any operation. Trigger on 'Data Store', 'ZCQL', 'create table', 'executeZCQLQuery', 'table permissions', 'ROWID', 'boolean column', 'boolean always true', 'truthy string', 'boolean stored as string', or 'DataStore data types'. You MUST load this skill whenever writing code that reads or writes Data Store data — ZCQL result wrapping, boolean-as-string behavior, and App User permissions are non-obvious and cause silent bugs if skipped.",
         "metadata": {
-          "version": "2.2.0"
+          "version": "2.2.1"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-datastore/SKILL.md",
-          "digest": "sha256:419174ecdfe5f2fbacd999c2df2ccd1645743acb8ffbc17dc7602bf2394726a3",
-          "size": 5241
+          "digest": "sha256:d342ac6037723478cb43032f20edda7bd94913adeb11f0e42e678c67b61f41b4",
+          "size": 5260
         },
         {
           "uri": "skill://catalyst-datastore/references/datastore-basics.md",
@@ -259,17 +259,17 @@
       "uri": "skill://catalyst-functions/SKILL.md",
       "frontmatter": {
         "name": "catalyst-functions",
-        "description": "Catalyst serverless functions — all 7 types (Basic I/O, Advanced I/O, Event, Cron, Job, Integration, Browser Logic), handler signatures, catalyst-config.json, Security Rules, API Gateway routing, file uploads, busboy, Express middleware, environment variables, function URL, and function testing. Requires MCP connection — check for CatalystbyZoho_* tools before any operation. Trigger on 'write a function', 'catalyst function', 'API Gateway', 'Security Rules', 'function not found', 'function returns 401', 'busboy', 'middleware', 'function URL', 'environment variable in function', 'duplicate CORS headers', 'CORS error in browser', 'Access-Control-Allow-Origin multiple values', 'function URL 404', 'execute suffix', 'function timeout', 'function hangs', or any function type question. Do NOT use for persistent servers, long-running processes, or Docker deployments — use catalyst-appsail instead.",
-        "compatibility": "Requires Catalyst CLI (`npm install -g zcatalyst-cli`) and Node.js v20 (recommended; v14–v18 also supported). Java functions also require JDK 8, 11, or 17. Python functions require Python 3.9.",
+        "description": "Catalyst serverless functions — all 7 types (Basic I/O, Advanced I/O, Event, Cron, Job, Integration, Browser Logic), handler signatures, catalyst-config.json, Security Rules, API Gateway routing, file uploads, busboy, Express middleware, environment variables, function URL, and function testing. Requires MCP connection — check for ZohoMCP_* meta-tools before any operation. Trigger on 'write a function', 'catalyst function', 'API Gateway', 'Security Rules', 'function not found', 'function returns 401', 'busboy', 'middleware', 'function URL', 'environment variable in function', 'duplicate CORS headers', 'CORS error in browser', 'Access-Control-Allow-Origin multiple values', 'function URL 404', 'execute suffix', 'function timeout', 'function hangs', or any function type question. Do NOT use for persistent servers, long-running processes, or Docker deployments — use catalyst-appsail instead.",
+        "compatibility": "Requires Catalyst CLI (`npm install -g zcatalyst-cli`). CLI 1.x needs Node.js 20+; CLI 2.x needs Node.js 24.15.0 or later. Java functions also require JDK 8, 11, or 17. Python functions require Python 3.9.",
         "metadata": {
-          "version": "2.1.0"
+          "version": "2.1.1"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-functions/SKILL.md",
-          "digest": "sha256:2957728530d6b8fa763bf6c036021b0721ca078ff4b0e0f176f04e0d57b3fe88",
-          "size": 6470
+          "digest": "sha256:2c9ee12efeb32e3030c92efa2ffad89676633303b97a00fe719ac3b1ad7252f9",
+          "size": 6616
         },
         {
           "uri": "skill://catalyst-functions/references/api-gateway.md",
@@ -283,8 +283,8 @@
         },
         {
           "uri": "skill://catalyst-functions/references/functions-basics.md",
-          "digest": "sha256:d6889c4bfe061f51db95fb83a51c7afcc0c95ff8003e9566bf379c9fb7580551",
-          "size": 15760
+          "digest": "sha256:7558a04e4f76cf9da34773ac5f82a638cc85b4daba85aeadb8948f26c8df36fb",
+          "size": 16040
         },
         {
           "uri": "skill://catalyst-functions/references/functions-templates.md",
@@ -466,14 +466,14 @@
         "name": "catalyst-slate",
         "description": "Catalyst Slate — Git-based frontend hosting for React, Next.js, Vue, Angular, Svelte, Astro, SolidJS, Preact and other frameworks with preview deploys. Trigger on 'Slate', 'frontend hosting', 'slate-config.toml', 'deploy React app', or 'cross-domain Slate to function'. Do NOT use for backend APIs or server-side logic — use catalyst-appsail or catalyst-functions instead.",
         "metadata": {
-          "version": "2.1.0"
+          "version": "2.1.1"
         }
       },
       "resources": [
         {
           "uri": "skill://catalyst-slate/SKILL.md",
-          "digest": "sha256:d29af8bd97043faa469b5bfc8a851fe1b940e46839f73e13deb4ae1170315862",
-          "size": 4478
+          "digest": "sha256:f6ef5d90480f351423e7a972407456f0e7d675565df7318e7fff9d4bd02ded50",
+          "size": 4675
         },
         {
           "uri": "skill://catalyst-slate/references/slate-basics.md",
@@ -530,7 +530,7 @@
       "uri": "skill://catalyst-switch-dc/SKILL.md",
       "frontmatter": {
         "name": "catalyst-switch-dc",
-        "description": "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex sets its server URL from the plugin's URL template; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'.",
+        "description": "Select or change the regional Catalyst Zoho MCP endpoint (data center). Codex enables one zcatalyst-<dc> server; other clients follow dc-switching.md. Trigger on 'switch Catalyst DC', 'change MCP region', 'connect to IN DC', 'use EU data center', or 'configure Catalyst MCP region'.",
         "metadata": {
           "version": "2.0.0"
         }
@@ -538,13 +538,13 @@
       "resources": [
         {
           "uri": "skill://catalyst-switch-dc/SKILL.md",
-          "digest": "sha256:071be0831a2a9b0aca75084983e70c48c760d44a2772c0d0a5afd8d3c3000a42",
-          "size": 1851
+          "digest": "sha256:928b7ee80c624c8e91003dbf9bfbce1ff4a1341b787b4a5ebf38700afb19ed9a",
+          "size": 1855
         },
         {
           "uri": "skill://catalyst-switch-dc/references/codex-switch.md",
-          "digest": "sha256:5138413e2323edc333e5ed40cbf4e71f53bb28cef565d0ca2c66862bc3ddcf4a",
-          "size": 2405
+          "digest": "sha256:4d311a5aec3f49927caac845582c1d65820618b3aca5cdca114f7f96d36e5c3f",
+          "size": 2994
         }
       ]
     },
@@ -588,8 +588,8 @@
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
-          "digest": "sha256:febb17859d0b79cd389a701825752a1c7c624c9ad52d9fd91597e93fe21f5f41",
-          "size": 7058
+          "digest": "sha256:8d70cebf0587b1708d41dc4df5967e3b79b60f2e6c77b4312814e7dca6869c4d",
+          "size": 6950
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",
@@ -598,8 +598,8 @@
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/zoho-mcp.md",
-          "digest": "sha256:efdfba4cb33237f57f88fa1bf25225ec1e7549329f79a7d3b565480f5980848f",
-          "size": 13230
+          "digest": "sha256:c0f24d0f7985e44b0b316202f8263ebc1e52098fb5a549ecfeec7b627b7f2c57",
+          "size": 13340
         }
       ]
     }
