@@ -30,7 +30,7 @@ The plugin starts on IN. Cursor does not expand variables in a plugin MCP server
 |-------------|---------|
 | `zcatalyst` | `https://zcatalyst.zohomcp.in/mcp/message` |
 
-If your account is in another data center, turn off `zcatalyst` in **Cursor Settings → MCP**, then add your own server in `~/.cursor/mcp.json` under a different name. Keep the new name different from `zcatalyst`. Use the URL for your DC:
+If your account is in another data center, add your own server in `~/.cursor/mcp.json` under a different name, then turn off `zcatalyst` in **Cursor Settings → MCP**. Keep every server already in that file. Keep the new name different from `zcatalyst`. Use the URL for your DC:
 
 | DC | Server name | MCP URL |
 |----|-------------|---------|
@@ -42,20 +42,39 @@ If your account is in another data center, turn off `zcatalyst` in **Cursor Sett
 | JP | `zcatalyst-jp` | `https://zcatalyst.zohomcp.jp/mcp/message` |
 | UAE | `zcatalyst-uae` | `https://zcatalyst.zohomcp.ae/mcp/message` |
 
-Example for EU:
+You can add the regional server from the terminal. This example switches to EU and keeps the servers already in `~/.cursor/mcp.json`:
+
+```bash
+node -e '
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const file = path.join(os.homedir(), ".cursor", "mcp.json");
+const data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+data.mcpServers = data.mcpServers || {};
+data.mcpServers["zcatalyst-eu"] = {
+  type: "streamable-http",
+  url: "https://zcatalyst.zohomcp.eu/mcp/message"
+};
+fs.mkdirSync(path.dirname(file), { recursive: true });
+fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+'
+```
+
+Or edit `~/.cursor/mcp.json` and add the server under `mcpServers`. If that object already has other servers, add the new server beside them:
 
 ```json
-{
-  "mcpServers": {
-    "zcatalyst-eu": {
-      "type": "streamable-http",
-      "url": "https://zcatalyst.zohomcp.eu/mcp/message"
-    }
-  }
+"zcatalyst-eu": {
+  "type": "streamable-http",
+  "url": "https://zcatalyst.zohomcp.eu/mcp/message"
 }
 ```
 
-Keep `zcatalyst` off after you add the other server, or the regional tool sets are duplicated.
+Keep `zcatalyst` off after you add the other server, or the regional tool sets are duplicated. Cursor has no terminal command for that toggle.
+
+To return to IN, turn the regional server off in **Cursor Settings → MCP**, turn `zcatalyst` back on, and click **Connect**. You can also remove the regional server from `~/.cursor/mcp.json`.
+
+Never edit files under the Cursor plugin cache. Plugin updates overwrite them.
 
 Both the Cursor desktop app and the `cursor` CLI use the same plugin: Cursor reads `.cursor-plugin/plugin.json` (falling back to `.claude-plugin/plugin.json`, then `plugin.json`), and the marketplace listing from `.cursor-plugin/marketplace.json` (falling back to `.claude-plugin/marketplace.json`).
 
@@ -83,5 +102,6 @@ Before asking Cursor to write Catalyst code, ensure:
 |-------|-------|-----|
 | Cursor writes files without a project | `.catalystrc` or `catalyst.json` missing | Run `catalyst login` then `catalyst init` |
 | MCP not connecting | The DC's server is disabled or not authorized | Enable the server for your DC in Cursor Settings → MCP and click Connect |
-| Empty org list or wrong org | The enabled server is for a different DC than the account | Turn off `zcatalyst` if the account is not IN, add the matching server in `~/.cursor/mcp.json`, restart Cursor, and complete OAuth for that DC |
-| Duplicate `ZohoMCP_*` tool sets | `zcatalyst` is still on after another DC server was added | Turn off `zcatalyst` and keep only the account's DC server |
+| Empty org list or wrong org | The enabled server is for a different DC than the account | Add the matching server in `~/.cursor/mcp.json`, turn off `zcatalyst` if the account is not IN, and complete OAuth for that DC |
+| Duplicate `ZohoMCP_*` tool sets | `zcatalyst` is still on after another DC server was added | Turn off `zcatalyst` in Cursor Settings → MCP and keep only the account's DC server |
+| Other MCP servers disappeared after a DC switch | `~/.cursor/mcp.json` was replaced with only the new Catalyst server | Restore the previous servers and add the regional server beside them |

@@ -112,7 +112,7 @@ Install the Catalyst by Zoho plugin. Cursor reads `.cursor-plugin/plugin.json`, 
 git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
 ```
 
-Add that checkout as a local Cursor plugin, or install the marketplace listing when it is available. The plugin starts on IN. If your account is in another data center, turn off `zcatalyst` and add your own server under a different name in `~/.cursor/mcp.json`. See `skills/catalyst-basics/references/setup/cursor.md`.
+Add that checkout as a local Cursor plugin, or install the marketplace listing when it is available. The plugin starts on IN. If your account is in another data center, add your own server under a different name in `~/.cursor/mcp.json`, keep the servers already in that file, then turn off `zcatalyst` in Cursor Settings → MCP and click Connect. You can add the regional server from the terminal. See `skills/catalyst-basics/references/setup/cursor.md`.
 
 ### Option 3b: Codex
 
@@ -202,7 +202,7 @@ To let the AI manage Catalyst infrastructure (create tables, query data, manage 
 4. Copy your MCP server URL: go to the **Connect tab** → **Server URL** field (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
 5. Add it to your tool's MCP config (the plugin already ships Catalyst's regional MCP servers; use this only for a custom server)
 
-> **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. GitHub Copilot and Cursor start on IN; another data center turns the plugin server off and adds a differently named server. Codex ships one `zcatalyst-<dc>` server per data center because it does not expand variables in the server URL. Codex enables `zcatalyst-in` by default and disables the other seven; switch DC by enabling the matching server and disabling the rest. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
+> **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. GitHub Copilot and Cursor start on IN; another data center adds a differently named server and turns the plugin server off. In Cursor, add that server in `~/.cursor/mcp.json`, then turn `zcatalyst` off in Cursor Settings → MCP and click Connect. Codex ships one `zcatalyst-<dc>` server per data center because it does not expand variables in the server URL. Codex enables `zcatalyst-in` by default and disables the other seven; switch DC by enabling the matching server and disabling the rest. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
 See `skills/catalyst-zoho-mcp/references/zoho-mcp.md` for detailed setup and verification steps.
 

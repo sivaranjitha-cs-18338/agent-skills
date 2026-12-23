@@ -23,7 +23,7 @@ Codex ships one server per DC, so its server name carries the DC suffix. Cursor 
 
 ## How Switching Works
 
-Cursor starts on IN (`zcatalyst`, `https://zcatalyst.zohomcp.in/mcp/message`). Cursor does not expand variables in `url`, and a plugin cannot ship a server switched off, so the plugin lists only that IN server. Another data center turns `zcatalyst` off and adds a server under a different name in `~/.cursor/mcp.json`. Codex ships eight literal servers in `platforms/codex/.mcp.json`, with `zcatalyst-in` enabled and the other seven disabled. Switching Codex DC means enabling the matching server and disabling the rest in `~/.codex/config.toml`. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting. GitHub Copilot starts on IN; another data center disables `zcatalyst` and adds a server under a different name. Antigravity ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` plugin variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
+Cursor starts on IN (`zcatalyst`, `https://zcatalyst.zohomcp.in/mcp/message`). Cursor does not expand variables in `url`, and a plugin cannot ship a server switched off, so the plugin lists only that IN server. Another data center adds a server under a different name in `~/.cursor/mcp.json`, then turns `zcatalyst` off in **Cursor Settings → MCP**. Codex ships eight literal servers in `platforms/codex/.mcp.json`, with `zcatalyst-in` enabled and the other seven disabled. Switching Codex DC means enabling the matching server and disabling the rest in `~/.codex/config.toml`. Claude Code ships one `zcatalyst` server whose host comes from the plugin's `dc_domain` setting. GitHub Copilot starts on IN; another data center disables `zcatalyst` and adds a server under a different name. Antigravity ships one `zcatalyst` server whose host comes from the `DC_DOMAIN` plugin variable. Never edit files under the client's plugin cache, because plugin updates overwrite them.
 
 1. Resolve the DC. Valid values: US, EU, IN, AU, CA, SA, JP, UAE (case-insensitive). If the user did not name one, ask; never infer it from location or a previous session. Reject unsupported values.
 2. State the server name and URL from the table above.
@@ -41,7 +41,44 @@ Open `/config` (or the plugin's settings from `/plugin`) and set **Catalyst data
 
 ## Cursor
 
-The plugin starts on IN (`zcatalyst`). If the account is in another data center, turn off `zcatalyst` in **Cursor Settings → MCP**, then add a server in `~/.cursor/mcp.json` under a different name, using the matching URL from the table. Keep the new name different from `zcatalyst`:
+The plugin starts on IN (`zcatalyst`, `https://zcatalyst.zohomcp.in/mcp/message`). An IN account uses that server as-is. Click **Connect** in **Cursor Settings → MCP** and complete OAuth.
+
+If the account is in another data center:
+
+1. Add a server in `~/.cursor/mcp.json` under a different name, using the matching URL from the table. Keep every server already in that file. Keep the new name different from `zcatalyst`.
+2. Turn off plugin `zcatalyst` in **Cursor Settings → MCP**. Cursor has no terminal command for that toggle.
+3. Keep exactly one Catalyst server enabled.
+4. Click **Connect** on the regional server and complete OAuth for the new DC.
+
+You can add the regional server from the terminal. This example switches to EU and keeps the servers already in `~/.cursor/mcp.json`:
+
+```bash
+node -e '
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const file = path.join(os.homedir(), ".cursor", "mcp.json");
+const data = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+data.mcpServers = data.mcpServers || {};
+data.mcpServers["zcatalyst-eu"] = {
+  type: "streamable-http",
+  url: "https://zcatalyst.zohomcp.eu/mcp/message"
+};
+fs.mkdirSync(path.dirname(file), { recursive: true });
+fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+'
+```
+
+Or edit `~/.cursor/mcp.json` and add the server under `mcpServers`. If that object already has other servers, add the new server beside them:
+
+```json
+"zcatalyst-eu": {
+  "type": "streamable-http",
+  "url": "https://zcatalyst.zohomcp.eu/mcp/message"
+}
+```
+
+If `~/.cursor/mcp.json` does not exist yet, create it with only the new server:
 
 ```json
 {
@@ -54,7 +91,11 @@ The plugin starts on IN (`zcatalyst`). If the account is in another data center,
 }
 ```
 
-Keep `zcatalyst` off after the new server is added. Click **Connect** on the enabled server and complete OAuth for the new DC.
+To return to IN, turn the regional server off in **Cursor Settings → MCP**, turn `zcatalyst` back on, and click **Connect**. You can also remove the regional server from `~/.cursor/mcp.json`.
+
+To switch from one non-IN data center to another, turn off the current regional server, add or enable the new regional server, keep `zcatalyst` off, and complete OAuth for the new DC.
+
+Never edit files under the Cursor plugin cache. Plugin updates overwrite them.
 
 ---
 
@@ -106,7 +147,8 @@ Add a single `zcatalyst` server with the DC's URL in the client's own MCP config
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| Empty org list or wrong org after switching (Cursor) | The plugin `zcatalyst` server is still on, or the user server reused the name `zcatalyst` | Turn off `zcatalyst`, add the regional server under a different name in `~/.cursor/mcp.json`, and complete OAuth for that DC |
+| Empty org list or wrong org after switching (Cursor) | The plugin `zcatalyst` server is still on, or the user server reused the name `zcatalyst` | Add the regional server under a different name in `~/.cursor/mcp.json`, turn off `zcatalyst` in Cursor Settings → MCP, and complete OAuth for that DC |
+| Other MCP servers disappeared after a Cursor DC switch | `~/.cursor/mcp.json` was replaced with only the new Catalyst server | Restore the previous servers and add the regional server beside them |
 | Empty org list or wrong org after switching (Codex) | More than one `zcatalyst-*` server is enabled, or the wrong DC is enabled | Enable only the server for the account's DC and disable the rest |
 | Empty org list or wrong org after switching (GitHub Copilot) | The plugin `zcatalyst` server is still on, or the user server reused the name `zcatalyst` | Disable `zcatalyst`, add the regional server under a different name, and complete OAuth for that DC |
 | Empty org list or wrong org after switching (other clients) | `DC_DOMAIN` or the plugin DC setting does not match the account DC | Set `DC_DOMAIN` or the client's DC setting to the account's domain, restart the client, and complete OAuth for that DC |
