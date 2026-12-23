@@ -2,6 +2,10 @@
 name: catalyst-reviewer
 description: Reviews Catalyst by Zoho code and config for security and correctness issues. Delegate to this agent before deploying a Catalyst project.
 model: inherit
+tools:
+  - Read
+  - Grep
+  - Glob
 enable_write_tools: false
 enable_mcp_tools: false
 enable_subagent_tools: false

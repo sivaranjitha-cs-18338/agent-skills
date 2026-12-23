@@ -5,16 +5,32 @@ on:
   push:
     branches:
       - main
+  workflow_call:
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Fetch the comparison branch
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}"
+            echo "VERSION_BASE=origin/${{ github.base_ref }}" >> "$GITHUB_ENV"
+          else
+            git fetch origin main
+            echo "VERSION_BASE=origin/main" >> "$GITHUB_ENV"
+          fi
+
+      - name: Skill and plugin versions
+        run: scripts/check-versions.sh "$VERSION_BASE"
 
       - name: Manifests in sync with manifest.source.json
         run: node tools/sync-manifests.js --check

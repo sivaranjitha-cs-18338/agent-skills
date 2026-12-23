@@ -42,7 +42,7 @@ These flags can be used with any command:
 | `--dc` | Data center region: `us`, `eu`, `in`, `au`, `jp`, `sa`, `ca` |
 | `--verbose` | Enable verbose/debug output for troubleshooting |
 | `-h`, `--help` | Show help for a command |
-| `-ni`, `--non-interactive` | Skip all interactive prompts — requires CLI v1.27.0+. Equivalent env var: `ZCATALYST_NON_INTERACTIVE=1` |
+| `-ni`, `--non-interactive` | Skip all interactive prompts — requires CLI v1.27.0+. CLI 2.x env var: `CATALYST_NON_INTERACTIVE=1`. CLI 1.x env var: `ZCATALYST_NON_INTERACTIVE=1` |
 
 ---
 

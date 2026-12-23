@@ -60,7 +60,7 @@ within about a day, and Cursor staff point most plugins there.
 
 Requirements met in the repo: `.cursor-plugin/plugin.json` and `.cursor-plugin/marketplace.json`,
 a permissive license (Apache-2.0, which the publisher terms allow, unlike GPL/AGPL/LGPL), a
-README documenting usage and how to enable the `zcatalyst-<dc>` server for a data center, and a
+README documenting usage and how to start on IN and add another data-center server, and a
 logo committed at a relative path.
 
 Requirements a maintainer must supply: a Cursor account for the form, and a privacy policy and

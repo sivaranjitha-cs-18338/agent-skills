@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates the MCP configs (platforms/claude/.mcp.json for Claude Code: one server driven by
-// userConfig; platforms/cursor/.mcp.json and platforms/codex/.mcp.json: one server per Catalyst
-// data center; platforms/copilot: one IN server with a literal URL) and
+// userConfig; platforms/codex/.mcp.json: one server per Catalyst data center;
+// platforms/cursor and platforms/copilot: one IN server with a literal URL) and
 // verifies the DC URLs in dc-switching.md and zoho-mcp.md match them.
 // Usage: node tools/gen-mcp.js [--check]
 const fs = require('fs');
@@ -26,16 +26,23 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 
 // Claude Code substitutes ${user_config.KEY} in MCP server config, so it gets one
 // server whose host follows the plugin's `dc_domain` option (default IN). Antigravity
-// does the same with a `variables` entry; Cursor and Codex get one literal server per DC
-// because they do not expand variables in `url`. Cursor has no per-server enable flag, so
-// the user turns on one. Codex ships `enabled` flags: IN on, the other seven off. Copilot
-// ships one literal IN URL: it has no user prompt, rejects `${DC_DOMAIN:-in}` in a plugin
-// MCP URL, and ignores `enabled: false` / `disabled: true`, so eight servers would all turn on.
-const multi = JSON.stringify(
+// does the same with a `variables` entry. Codex gets one literal server per DC because
+// it does not expand variables in `url`, and ships `enabled` flags: IN on, the other
+// seven off. Cursor also cannot expand variables in `url`, and a clean Cursor 3.24.12
+// install turned every listed plugin server on. Cursor therefore ships one literal
+// `zcatalyst` server on the IN URL, the same name Copilot uses. A user in another
+// data centre turns that server off and adds their own under a different name in
+// ~/.cursor/mcp.json. Copilot ships one literal IN URL for the same reason:
+// it has no user prompt, rejects `${DC_DOMAIN:-in}` in a plugin MCP URL, and ignores
+// `enabled: false` / `disabled: true`.
+const cursor = JSON.stringify(
   {
-    mcpServers: Object.fromEntries(
-      DCS.map(([dc, tld]) => [`zcatalyst-${dc.toLowerCase()}`, { type: 'streamable-http', url: url(tld) }])
-    ),
+    mcpServers: {
+      zcatalyst: {
+        type: 'streamable-http',
+        url: url('in'),
+      },
+    },
   },
   null,
   2
@@ -127,7 +134,7 @@ const outputs = {
   'rules/AGENTS.md': fs.readFileSync(path.join(root, 'CATALYST.md'), 'utf8'),
   'platforms/claude/.mcp.json': single,
   'platforms/codex/.mcp.json': codex,
-  'platforms/cursor/.mcp.json': multi,
+  'platforms/cursor/.mcp.json': cursor,
   'platforms/copilot/.mcp.json': copilot,
 };
 let failed = false;
@@ -205,6 +212,48 @@ if (check) {
       console.error(`${f}: name must be "${source.name}" (found ${m.name})`);
       failed = true;
     }
+  }
+  // Each client manifest must name that client's own MCP, hook, and command files.
+  // Generator --check previously passed when Copilot's manifest pointed at Claude's MCP file.
+  const norm = (p) => String(p || '').replace(/^\.\//, '');
+  const ownFiles = {
+    '.claude-plugin/plugin.json': {
+      mcpServers: 'platforms/claude/.mcp.json',
+      hooks: 'platforms/claude/hooks/hooks.json',
+      commands: 'platforms/claude/commands/',
+    },
+    '.cursor-plugin/plugin.json': {
+      mcpServers: 'platforms/cursor/.mcp.json',
+      hooks: 'platforms/cursor/hooks/hooks.json',
+      commands: 'platforms/cursor/commands/',
+    },
+    '.codex-plugin/plugin.json': {
+      mcpServers: 'platforms/codex/.mcp.json',
+      hooks: 'platforms/codex/hooks/hooks.json',
+    },
+    '.github/plugin/plugin.json': {
+      mcpServers: 'platforms/copilot/.mcp.json',
+      hooks: 'platforms/copilot/hooks/hooks.json',
+      commands: 'platforms/copilot/commands/',
+    },
+  };
+  for (const [file, expected] of Object.entries(ownFiles)) {
+    const m = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+    for (const [key, want] of Object.entries(expected)) {
+      if (norm(m[key]) !== want) {
+        console.error(`${file}: ${key} must be ${want} (found ${m[key] || 'missing'})`);
+        failed = true;
+      }
+    }
+  }
+  const agManifest = JSON.parse(fs.readFileSync(path.join(root, '.antigravity-plugin/plugin.json'), 'utf8'));
+  if (agManifest.mcpServers || agManifest.hooks || agManifest.commands) {
+    console.error('.antigravity-plugin/plugin.json must not point MCP, hooks, or commands at another client');
+    failed = true;
+  }
+  if (!fs.existsSync(path.join(root, 'mcp_config.json')) || !fs.existsSync(path.join(root, 'hooks.json'))) {
+    console.error('Antigravity must load MCP from mcp_config.json and hooks from hooks.json');
+    failed = true;
   }
   if (failed) process.exit(1);
   console.log('MCP files, Claude userConfig, dc-switching.md, and skill in sync');

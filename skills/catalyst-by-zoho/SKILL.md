@@ -167,7 +167,7 @@ These services are **unavailable** in the listed data centers. Building with the
 
 CLI v1.27.0+ supports non-interactive mode — the CLI takes all answers from flags and sensible defaults instead of prompting. Run `catalyst --version` first. CLI 2.x rejects `-ni` and colon commands: use `--non-interactive` and spaced commands (`functions add`, `config list`). CLI 1.x uses `-ni` and colon commands (`functions:add`, `config:list`). CLI 2.x needs Node 24.15.0 or later.
 
-**Enable:** Add `--non-interactive` on CLI 2.x, or `-ni` on CLI 1.x, or set `ZCATALYST_NON_INTERACTIVE=1` in the environment.
+**Enable:** Add `--non-interactive` on CLI 2.x, or `-ni` on CLI 1.x. CLI 2.x also reads `CATALYST_NON_INTERACTIVE=1`; CLI 1.x reads `ZCATALYST_NON_INTERACTIVE=1`.
 
 **Disabled commands:** CLI 1.x `functions:setup` → `functions:add -ni`; CLI 2.x → `functions add --non-interactive`. `functions:shell` / `functions shell` → `functions execute` on 2.x, `functions:execute` on 1.x.
 
@@ -201,7 +201,7 @@ After `catalyst init`, a `.catalystrc` file is written to the project root. Read
 **How to read the active project ID and org ID:**
 1. Read `actives.project` first, then `defaults.project`, then the first `projects[]` entry → that is the active project's `idx`
 2. Find the entry in `projects` where `idx` matches → get its `id` → this is the **project ID** to use with `-p`
-3. From the same entry, select the environment the same way (`actives.env`, then `defaults.env`, then the first `env[]` entry) and read that entry's `id` → this is the **org ID** to use with `--org`
+3. From the same entry, select the environment. When `actives.project` named a project that is present, use `actives.env`, then `defaults.env`, then the first `env[]` entry. When the active project is not found, take the environment from `defaults.env`, then the first `env[]` entry, as the CLI does. Read that entry's `id` → this is the **org ID** to use with `--org`
 4. On CLI 2.x, also read `catalyst status --json`. When `data.project` is present, treat its `id`, `name`, and `environment` as the CLI's active project.
 
 ---

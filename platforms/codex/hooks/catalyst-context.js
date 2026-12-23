@@ -298,6 +298,29 @@ function parseConfigBins(out) {
   return map;
 }
 
+// CLI 2.x: `catalyst config list --json` returns
+// { version: 1, ok: true, data: { entries: [{ key, value }] } }.
+function parseConfigBinsJson(raw) {
+  const map = {};
+  if (!raw) return map;
+  try {
+    const doc = JSON.parse(raw);
+    const entries = doc && doc.version === 1 && doc.ok === true && doc.data && Array.isArray(doc.data.entries)
+      ? doc.data.entries
+      : [];
+    for (const entry of entries) {
+      if (!entry || typeof entry.key !== 'string') continue;
+      const m = /^(node\d+|java\d+|python3_\d+)\.bin$/.exec(entry.key);
+      if (!m) continue;
+      const value = entry.value == null ? '' : String(entry.value).trim();
+      if (value) map[m[1]] = value;
+    }
+  } catch (_) {
+    // unreadable config: treat as no overrides
+  }
+  return map;
+}
+
 // ---------------------------------------------------------------------------
 // Prerequisite checks — returns { issues: [{level, user, codex}] }
 //   level: 'blocker' (breaks most Catalyst work) | 'warn' (breaks a subset)
@@ -400,13 +423,27 @@ function runPrereqChecks(root) {
     // 1.x: whoami. Unparsable version: no claim.
     let who = null;
     if (cliVer && cliVer[0] >= 2) {
-      if (status) who = status.auth.signedIn ? 'Logged as' : 'Not logged in';
+      if (status) {
+        const warnings = Array.isArray(status.warnings) ? status.warnings : [];
+        const loginUnreadable = warnings.some((w) => w && w.code === 'STATUS_UNREADABLE' && (w.source === 'login store' || w.source === 'data centre'));
+        if (status.auth.signedIn) who = 'Logged as';
+        else if (loginUnreadable) who = 'Sign-in status unavailable';
+        else who = 'Not logged in';
+      }
     } else if (cliVer) {
       who = runCmd('catalyst whoami 2>&1', 8000);
     }
     // Check the negative signal FIRST: "not logged in" contains the substring
     // "logged in", so a naive positive match would misread a logged-out state.
-    const loggedOut = who && /(not\s+logged|please\s+log\s?in|log\s?in\s+required|no\b[^.]*\bcredential|run\s+[^.]*\blogin)/i.test(who);
+    const signInUnavailable = who === 'Sign-in status unavailable';
+    const loggedOut = who && !signInUnavailable && /(not\s+logged|please\s+log\s?in|log\s?in\s+required|no\b[^.]*\bcredential|run\s+[^.]*\blogin)/i.test(who);
+    if (signInUnavailable) {
+      issues.push({
+        level: 'warn',
+        user: 'Catalyst CLI sign-in status is unavailable — `catalyst status --json` could not read the login store. Do not treat this as signed out.',
+        codex: 'The Catalyst CLI could not read its login store (`STATUS_UNREADABLE`). Do not report the user as logged out. Ask them to run `catalyst status` and only then `catalyst login` if the CLI itself reports signed out.',
+      });
+    }
     if (loggedOut) {
       issues.push({
         level: 'blocker',
@@ -425,8 +462,13 @@ function runPrereqChecks(root) {
   const { configs, hasDockerfile } = scanProject(root);
   const need = detectRequiredRuntimes(configs);
   const needsAnyRuntime = need.node > 0 || need.java > 0 || need.python > 0;
-  // CLI 2.x rejects config:list; its runtime overrides are not read there.
-  const cfgBins = needsAnyRuntime && cliVer && cliVer[0] === 1 ? parseConfigBins(runCmd('catalyst config:list', 8000)) : {};
+  // CLI 1.x prints key=value text. CLI 2.x uses `config list --json`.
+  let cfgBins = {};
+  if (needsAnyRuntime && cliVer) {
+    cfgBins = cliVer[0] === 1
+      ? parseConfigBins(runCmd('catalyst config:list', 8000))
+      : parseConfigBinsJson(runCmd('catalyst config list --json', 8000));
+  }
 
   // A configured bin that is an absolute path but no longer exists is worse
   // than "not configured" — the CLI will try it and fail. Bare-command values
@@ -550,8 +592,10 @@ function main() {
   if (projects.length === 0) return;
 
   // Active index first, then the rc default, then the first entry; say when assumed.
+  // When the active project is gone, the CLI also takes the environment from defaults.
   const selectionNotes = [];
-  let project = projects.find((p) => p.idx === (rc.actives && rc.actives.project));
+  const activeProject = projects.find((p) => p.idx === (rc.actives && rc.actives.project));
+  let project = activeProject;
   if (!project) {
     project = projects.find((p) => p.idx === (rc.defaults && rc.defaults.project));
     selectionNotes.push(project ? 'no valid active project in .catalystrc, the default project was used' : 'no valid active or default project in .catalystrc, the first listed project was used');
@@ -559,7 +603,7 @@ function main() {
   }
 
   const envs = (Array.isArray(project.env) ? project.env : []).filter((e) => e && typeof e === 'object');
-  let env = envs.find((e) => e.idx === (rc.actives && rc.actives.env));
+  let env = activeProject ? envs.find((e) => e.idx === (rc.actives && rc.actives.env)) : null;
   if (!env) {
     env = envs.find((e) => e.idx === (rc.defaults && rc.defaults.env));
     selectionNotes.push(env ? 'no valid active environment in .catalystrc, the default environment was used' : 'no valid active or default environment in .catalystrc, the first listed environment was used');

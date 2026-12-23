@@ -77,8 +77,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-basics/SKILL.md",
-          "digest": "sha256:cfef8006582a64119272b77393ddb3ab262fbb79090e4025b1587fa3cdb2baeb",
-          "size": 7757
+          "digest": "sha256:654ecf7cb3c2c52c612f7e7353acebdf715070ac712b25b73b7b08c8227e4459",
+          "size": 7732
         },
         {
           "uri": "skill://catalyst-basics/references/architecture.md",
@@ -87,8 +87,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/cli.md",
-          "digest": "sha256:9909a53c544e9e1a649f0853072f1e24e67d9f66d9d5715df64e8647afab80d4",
-          "size": 29395
+          "digest": "sha256:bfdef2c8d8456cd6f1daf133e13f30f7337d4c7da78f90a8310616a4eb0ca0a4",
+          "size": 29439
         },
         {
           "uri": "skill://catalyst-basics/references/console-ui-guide.md",
@@ -97,13 +97,13 @@
         },
         {
           "uri": "skill://catalyst-basics/references/preflight.md",
-          "digest": "sha256:88a0cc7c548a920b3f91c3872c698e83102409d43f3adf7c25b7646d14f78b1a",
-          "size": 12847
+          "digest": "sha256:7f5eb4ecabf6d790793eef2efde378eaef8b014d722aead5e82a74cb99d00f9f",
+          "size": 13072
         },
         {
           "uri": "skill://catalyst-basics/references/project-basics.md",
-          "digest": "sha256:7b0fec5e08c43c37483b3534b4932b0d7eb47238f8e15f701353ba4574bd4aa9",
-          "size": 12434
+          "digest": "sha256:44b712900631d4a38654aefab56342767815a81fec355b73a526591e6440d841",
+          "size": 12604
         },
         {
           "uri": "skill://catalyst-basics/references/quick-start.md",
@@ -132,8 +132,8 @@
         },
         {
           "uri": "skill://catalyst-basics/references/setup/cursor.md",
-          "digest": "sha256:7927ec0385b444a253ec812e7a9cb2b1331a821657675ff11f41a5792d0b78c1",
-          "size": 3735
+          "digest": "sha256:b406ea9ed8902f95bbaafd609ea0993866d2e05db09c9e2a4f0a55dbc560d7ca",
+          "size": 3995
         },
         {
           "uri": "skill://catalyst-basics/references/setup/github-copilot.md",
@@ -164,8 +164,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-by-zoho/SKILL.md",
-          "digest": "sha256:7ac3e8536d9521a16fc7de5af7b5b4663d79466fd84861df76f38d7e5e54e58d",
-          "size": 18224
+          "digest": "sha256:bad911ef5ace2a2c6ea23713556af68fec3b7c44ee8db00b51251cf335fa0a40",
+          "size": 18431
         },
         {
           "uri": "skill://catalyst-by-zoho/references/skill-feedback.md",
@@ -538,8 +538,8 @@
       "resources": [
         {
           "uri": "skill://catalyst-switch-dc/SKILL.md",
-          "digest": "sha256:409703ebef0391b880fb9b7996af28a70279f31dbc8d723003ebb24e96f54770",
-          "size": 1992
+          "digest": "sha256:dbd25893dd37f26c64341ac79aa1bea91ec2bfdaff46f07d2de351a720c99396",
+          "size": 1989
         },
         {
           "uri": "skill://catalyst-switch-dc/references/codex-switch.md",
@@ -588,8 +588,8 @@
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/dc-switching.md",
-          "digest": "sha256:82c88c2a7fadab0eebc057e3a8e08982085fe052e3602ee8ecbe11406c8e06f9",
-          "size": 6497
+          "digest": "sha256:16bffd5af505f9cde2251fbd30f078145c55bb2b06bcbb2f4b3fc5046553879c",
+          "size": 7208
         },
         {
           "uri": "skill://catalyst-zoho-mcp/references/mcp-datastore.md",
