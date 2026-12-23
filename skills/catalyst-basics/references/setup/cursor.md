@@ -2,17 +2,29 @@
 
 ## Installation
 
-Install the Catalyst by Zoho plugin from this repository. Cursor reads `.cursor-plugin/plugin.json`, which points MCP at `platforms/cursor/.mcp.json`.
+Install the Catalyst by Zoho plugin from this repository. Cursor reads `.cursor-plugin/plugin.json`, which points MCP at `platforms/cursor/.mcp.json`. A clone alone does not load the plugin. Copy the checkout into Cursor's local plugin folder:
 
 ```bash
 git clone https://github.com/catalystbyzoho/agent-skills.git
+mkdir -p ~/.cursor/plugins/local
+rm -rf ~/.cursor/plugins/local/catalyst-by-zoho
+cp -R agent-skills ~/.cursor/plugins/local/catalyst-by-zoho
 ```
 
-Or add the skills from the workspace:
+On Windows PowerShell:
 
-```bash
-npx skills add catalystbyzoho/agent-skills
+```powershell
+git clone https://github.com/catalystbyzoho/agent-skills.git
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.cursor\plugins\local" | Out-Null
+if (Test-Path "$env:USERPROFILE\.cursor\plugins\local\catalyst-by-zoho") {
+  Remove-Item -Recurse -Force "$env:USERPROFILE\.cursor\plugins\local\catalyst-by-zoho"
+}
+Copy-Item -Recurse agent-skills "$env:USERPROFILE\.cursor\plugins\local\catalyst-by-zoho"
 ```
+
+The destination must be a real directory named `catalyst-by-zoho`. Restart Cursor, or run **Developer: Reload Window**. On Teams or Enterprise, a local plugin import must be allowed. Install the marketplace listing when it is available.
+
+`npx skills add catalystbyzoho/agent-skills` installs the skills only. It does not install the plugin MCP server or the session hook.
 
 ## Skill Activation
 
@@ -84,7 +96,7 @@ Both the Cursor desktop app and the `cursor` CLI use the same plugin: Cursor rea
 
 To switch later, follow `skills/catalyst-zoho-mcp/references/dc-switching.md`.
 
-A personal Zoho MCP URL from mcp.zoho.com is only needed for a custom server. Put that URL in `~/.cursor/mcp.json` if you use one.
+A personal Zoho MCP URL is only needed for a custom server. Open the Zoho MCP console for your account data center, copy the Server URL the console shows, and put that URL in `~/.cursor/mcp.json`. Console hosts: US `https://mcp.zoho.com`, IN `https://mcp.zoho.in`, EU `https://mcp.zoho.eu`, AU `https://mcp.zoho.com.au`, CA `https://mcp.zohocloud.ca`, JP `https://mcp.zoho.jp`, SA `https://mcp.zoho.sa`, UAE `https://mcp.zoho.ae`.
 
 ## Pre-flight Checklist
 

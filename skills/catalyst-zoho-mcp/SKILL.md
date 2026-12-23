@@ -3,7 +3,7 @@ name: catalyst-zoho-mcp
 description: "Catalyst Zoho MCP — manage Catalyst infrastructure (tables, buckets, cache) via CatalystbyZoho_* MCP tools using natural language. Trigger on 'Zoho MCP', 'MCP tools', 'catalyst MCP', 'CatalystbyZoho', 'create table with AI', 'MCP setup', 'MCP config', 'global MCP server', 'infrastructure as conversation', 'MCP first', 'avoid Catalyst console', or 'use MCP instead of console'."
 compatibility: "Requires an MCP-capable AI host: Claude Desktop, VS Code with GitHub Copilot, or Cursor."
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
 ---
 
 ## How It Works
@@ -22,7 +22,7 @@ metadata:
   > US: `https://zcatalyst.zohomcp.com/mcp/message`, EU: `https://zcatalyst.zohomcp.eu/mcp/message`, IN: `https://zcatalyst.zohomcp.in/mcp/message`, AU: `https://zcatalyst.zohomcp.com.au/mcp/message`, CA: `https://zcatalyst.zohomcp.ca/mcp/message`, SA: `https://zcatalyst.zohomcp.sa/mcp/message`, JP: `https://zcatalyst.zohomcp.jp/mcp/message`, UAE: `https://zcatalyst.zohomcp.ae/mcp/message`.
    >
    > **Option B — Personal MCP Server** *(custom/team setup)*
-   > Create your own server at mcp.zoho.com, select tools, get a personal URL with a token embedded.
+   > Create your own server in the Zoho MCP console for your data center (US mcp.zoho.com, IN mcp.zoho.in, EU mcp.zoho.eu, AU mcp.zoho.com.au, CA mcp.zohocloud.ca, JP mcp.zoho.jp, SA mcp.zoho.sa, UAE mcp.zoho.ae), select tools, and copy the personal URL the console shows.
    >
    > *Which would you prefer?*
 

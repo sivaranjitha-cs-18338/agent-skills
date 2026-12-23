@@ -46,6 +46,9 @@ jobs:
         run: |
           for f in $(git ls-files '*.json'); do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done
 
+      - name: Shared session hook parses
+        run: node --check platforms/shared/session-context.js
+
       - name: Antigravity hook scripts parse
         run: |
           node --check platforms/antigravity/hooks/session-start.cjs
@@ -62,3 +65,29 @@ jobs:
 
       - name: Copilot hook script parses
         run: node --check platforms/copilot/hooks/catalyst-context.js
+
+      - name: Session hooks against a fixture workspace
+        run: node tools/check-session-hooks.js
+
+  hooks-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Shared session hook parses
+        run: node --check platforms/shared/session-context.js
+
+      - name: Session hook scripts parse
+        run: |
+          node --check platforms/antigravity/hooks/session-start.cjs
+          node --check platforms/codex/hooks/catalyst-context.js
+          node --check platforms/cursor/hooks/catalyst-context.js
+          node --check platforms/claude/hooks/catalyst-context.js
+          node --check platforms/copilot/hooks/catalyst-context.js
+
+      - name: Session hooks against a fixture workspace
+        run: node tools/check-session-hooks.js

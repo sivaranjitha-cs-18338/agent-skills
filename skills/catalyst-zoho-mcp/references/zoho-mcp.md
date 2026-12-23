@@ -72,6 +72,21 @@ Restart your AI client. It will open a browser window and prompt you to log in t
 **Step 4 — Verify:**
 Look for the `ZohoMCP_*` meta-tools in your client's tool list. The `CatalystbyZoho_*` operations are called through `ZohoMCP_executeTool`. Done.
 
+## Setup — Personal MCP Server
+
+A custom server is created in the Zoho MCP console for the account data center. Open that console, add the Catalyst by Zoho tools, set authorization to On Demand, and copy the Server URL the console shows. Put that URL in the client MCP config. Do not assume every data center uses `mcp.zoho.com`.
+
+| Data center | Console host |
+|-------------|----------------|
+| United States (US) | `https://mcp.zoho.com` |
+| Europe (EU) | `https://mcp.zoho.eu` |
+| India (IN) | `https://mcp.zoho.in` |
+| Australia (AU) | `https://mcp.zoho.com.au` |
+| Canada (CA) | `https://mcp.zohocloud.ca` |
+| Saudi Arabia (SA) | `https://mcp.zoho.sa` |
+| Japan (JP) | `https://mcp.zoho.jp` |
+| United Arab Emirates (UAE) | `https://mcp.zoho.ae` |
+
 
 ## How to Call Tools Correctly
 
@@ -286,7 +301,7 @@ Guessing the legacy shape instead produces `jobpool Name and Id cannot be null`,
 | `ZohoMCP_*` meta-tools not showing | MCP server not connected or URL wrong | Verify URL in client config; restart client after saving. `CatalystbyZoho_*` names are not listed as tools. |
 | `PERMISSION_NEEDED` on table operations | Project context not set | Run `CatalystbyZoho_List_All_Organizations` → `List_All_Projects` first |
 | Operations applying to wrong project | Skipped pre-flight | Always run the org → project → verify sequence before any operation |
-| MCP server shows red/error *(Option B)* | Token expired or URL invalid | Regenerate the authenticated URL at mcp.zoho.com |
+| MCP server shows red/error *(Option B)* | Token expired or URL invalid | Regenerate the authenticated URL in the Zoho MCP console for your data center |
 | Browser auth loop not completing *(Option A)* | AI client doesn't support OAuth 2.0 browser flow | Check client version supports MCP 2025-03; try a different supported client |
 | MCP targets wrong environment | Zoho MCP defaults to Development | Switch environment explicitly in the Zoho MCP console if production is needed (use caution) |
 | `INVALID_INPUT: job_name must contain only alphanumeric and underscore` on `CatalystbyZoho_Create_Immediate_Job` | `job_name` contains hyphens or spaces | Use underscores only — `doc_audit_run_1` not `doc-audit-run-1` |

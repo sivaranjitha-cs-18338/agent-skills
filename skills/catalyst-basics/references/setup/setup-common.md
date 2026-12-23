@@ -21,10 +21,22 @@ npx skills add catalystbyzoho/agent-skills
 
 Connect Zoho MCP so your AI assistant can manage Catalyst infrastructure directly (create tables, list projects, etc.) without you copying IDs from the console.
 
-1. Go to [mcp.zoho.com](https://mcp.zoho.com) and create or open an MCP server
+1. Open the Zoho MCP console for your account data center and create or open an MCP server:
+
+| DC | Console |
+|----|---------|
+| US | [mcp.zoho.com](https://mcp.zoho.com) |
+| IN | [mcp.zoho.in](https://mcp.zoho.in) |
+| EU | [mcp.zoho.eu](https://mcp.zoho.eu) |
+| AU | [mcp.zoho.com.au](https://mcp.zoho.com.au) |
+| CA | [mcp.zohocloud.ca](https://mcp.zohocloud.ca) |
+| JP | [mcp.zoho.jp](https://mcp.zoho.jp) |
+| SA | [mcp.zoho.sa](https://mcp.zoho.sa) |
+| UAE | [mcp.zoho.ae](https://mcp.zoho.ae) |
+
 2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it
 3. Under **Connections**, set authorization to **"On Demand"**
-4. Click **Connect** → copy your server URL (format: `https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message`)
+4. Click **Connect** → copy the server URL the console shows
 
 Then add the URL to your IDE's MCP config — see **Step 2** in your IDE-specific setup file (`claude-code.md`, `cursor.md`, or `github-copilot.md`). The config path and JSON dialect differ per IDE.
 

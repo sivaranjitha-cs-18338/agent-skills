@@ -28,10 +28,10 @@ Claude Code picks up skills automatically from the `skills/` directory. To verif
 Connect Zoho MCP so Claude can manage Catalyst infrastructure directly (create tables, list projects, etc.) without you copying IDs from the console.
 
 **Step 1 — Get your Zoho MCP URL:**
-1. Go to [mcp.zoho.com](https://mcp.zoho.com) and create or open an MCP server
+1. Open the Zoho MCP console for your account data center and create or open an MCP server. Console hosts: US [mcp.zoho.com](https://mcp.zoho.com), IN [mcp.zoho.in](https://mcp.zoho.in), EU [mcp.zoho.eu](https://mcp.zoho.eu), AU [mcp.zoho.com.au](https://mcp.zoho.com.au), CA [mcp.zohocloud.ca](https://mcp.zohocloud.ca), JP [mcp.zoho.jp](https://mcp.zoho.jp), SA [mcp.zoho.sa](https://mcp.zoho.sa), UAE [mcp.zoho.ae](https://mcp.zoho.ae)
 2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it
 3. Under **Connections**, set authorization to **"On Demand"**
-4. Click **Connect** → copy your server URL (format: `https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message`)
+4. Click **Connect** → copy the server URL the console shows
 
 **Step 2 — Add to Claude Desktop config:**
 
@@ -42,7 +42,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) o
   "mcpServers": {
     "zcatalyst": {
       "type": "streamable-http",
-      "url": "https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message"
+      "url": "<paste the Server URL from the Zoho MCP console>"
     }
   }
 }

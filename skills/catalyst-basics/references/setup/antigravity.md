@@ -9,7 +9,7 @@ git clone https://github.com/catalystbyzoho/agent-skills.git
 cd agent-skills
 agy plugin validate .
 agy plugin install .
-agy plugin list        # catalyst-by-zoho should show as enabled
+agy plugin list        # catalyst-by-zoho is installed and stays disabled until DC_DOMAIN is set
 ```
 
 Restart the Antigravity session after installing. The plugin ships skills, the `catalyst-reviewer` agent (`agents/`), the always-on rules (`rules/AGENTS.md`, generated from `CATALYST.md`), two hooks (`hooks.json`, scripts in `platforms/antigravity/hooks/`) and the Zoho MCP server (`mcp_config.json`, generated). Antigravity only loads these from the plugin root, so they are not under `platforms/`.
@@ -53,8 +53,8 @@ The plugin's `mcp_config.json` defines one Zoho MCP server, `zcatalyst`, whose U
 - [ ] `catalyst login` has been run in your terminal (`catalyst login --dc <dc> --non-interactive` on CLI 2.x)
 - [ ] `catalyst init` has been run in the project directory
 - [ ] `.catalystrc` and `catalyst.json` exist at the project root
-- [ ] `agy plugin list` shows `catalyst-by-zoho` enabled
-- [ ] `DC_DOMAIN` is set for your DC in `/plugin` and the server is authorized (`ZohoMCP_*` tools appear)
+- [ ] `agy plugin list` shows `catalyst-by-zoho` installed
+- [ ] `DC_DOMAIN` is set for your DC in `/plugin`, the plugin is enabled, and the server is authorized (`ZohoMCP_*` tools appear)
 
 ## Common Errors
 

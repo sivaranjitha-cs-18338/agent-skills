@@ -27,10 +27,10 @@ GitHub Copilot in VS Code picks up skills from the `skills/` directory. To verif
 Connect Zoho MCP so Copilot can manage Catalyst infrastructure directly (no console copy-pasting).
 
 **Step 1 — Get your Zoho MCP URL:**
-1. Go to [mcp.zoho.com](https://mcp.zoho.com) and create or open an MCP server
+1. Open the Zoho MCP console for your account data center and create or open an MCP server. Console hosts: US [mcp.zoho.com](https://mcp.zoho.com), IN [mcp.zoho.in](https://mcp.zoho.in), EU [mcp.zoho.eu](https://mcp.zoho.eu), AU [mcp.zoho.com.au](https://mcp.zoho.com.au), CA [mcp.zohocloud.ca](https://mcp.zohocloud.ca), JP [mcp.zoho.jp](https://mcp.zoho.jp), SA [mcp.zoho.sa](https://mcp.zoho.sa), UAE [mcp.zoho.ae](https://mcp.zoho.ae)
 2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it
 3. Under **Connections**, set authorization to **"On Demand"**
-4. Click **Connect** → copy your server URL (format: `https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message`)
+4. Click **Connect** → copy the server URL the console shows
 
 **Step 2 — Add to VS Code MCP config:**
 
@@ -41,7 +41,7 @@ Create `.vscode/mcp.json` in your workspace root:
   "servers": {
     "zcatalyst": {
       "type": "http",
-      "url": "https://<server-name>-<org-id>.zohomcp.com/mcp/<auth-token>/message"
+      "url": "<paste the Server URL from the Zoho MCP console>"
     }
   }
 }
@@ -74,6 +74,6 @@ Before asking Copilot to write Catalyst code, ensure:
 | Error | Cause | Fix |
 |-------|-------|-----|
 | Copilot writes files without a project | `.catalystrc` or `catalyst.json` missing | Run `catalyst login` then `catalyst init` |
-| MCP server not starting | URL in `.vscode/mcp.json` is a placeholder | Replace `<YOUR_ZOHO_MCP_URL>` with your actual URL from mcp.zoho.com |
-| `ZohoMCP_*` meta-tools not appearing in Copilot | `.vscode/mcp.json` not detected or URL invalid | Check the MCP Output channel for errors; verify the URL is your actual Zoho MCP URL from mcp.zoho.com |
+| MCP server not starting | URL in `.vscode/mcp.json` is a placeholder | Replace `<YOUR_ZOHO_MCP_URL>` with the Server URL from the Zoho MCP console for your data center |
+| `ZohoMCP_*` meta-tools not appearing in Copilot | `.vscode/mcp.json` not detected or URL invalid | Check the MCP Output channel for errors; verify the URL is the Server URL from the Zoho MCP console for your data center |
 | Wrong environment targeted | Zoho MCP defaults to Development | The MCP server targets Development by default — switch explicitly in the Zoho MCP console if needed |

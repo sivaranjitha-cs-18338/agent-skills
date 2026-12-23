@@ -24,220 +24,102 @@
 npx skills add catalystbyzoho/agent-skills
 ```
 
-The skills CLI has no git ref flag, so this install follows the repository default branch. Plugin installs that can pin use the `v1.0.0` tag.
+## Skills
 
-## What's included
+`catalyst-by-zoho` routes a Catalyst question to the matching skill.
 
-| Skill | Description |
-|-------|-------------|
-| `catalyst-by-zoho` | Complete Catalyst development assistant. Covers all services, SDKs, CLI, architecture patterns, pricing, migration guides, and Zoho MCP tool-based resource management |
+| Skill | Covers |
+|-------|--------|
+| `catalyst-functions` | Functions, API Gateway, Security Rules |
+| `catalyst-appsail` | AppSail, Docker, managed runtimes |
+| `catalyst-slate` | Frontend hosting |
+| `catalyst-datastore` | Data Store and ZCQL |
+| `catalyst-stratus` | Object storage |
+| `catalyst-signals` | Event bus, publishers, webhooks |
+| `catalyst-datastreams` | Real-time channels |
+| `catalyst-smartbrowz` | Headless browser, PDF, screenshots |
+| `catalyst-nosql` | Document storage |
+| `catalyst-authentication` | Login, signup, OAuth |
+| `catalyst-cache` | In-memory cache |
+| `catalyst-pricing` | Pricing and free tier |
+| `catalyst-sdk` | Node.js, Web, Python, Java, mobile SDKs |
+| `catalyst-zia` | OCR, face, text, and image APIs |
+| `catalyst-quickml` | AutoML, LLM Serving, RAG |
+| `catalyst-zoho-mcp` | Zoho MCP tools |
+| `catalyst-job-scheduling` | Job pools, jobs, crons |
+| `catalyst-switch-dc` | Switch the MCP data center |
+| `catalyst-basics` | Project setup, CLI, environments |
 
-> **Note:** For edge-case lookups not covered by the Tier 1 or Tier 2 reference files, the skill instructs agents to search the official Catalyst docs site (`docs.catalyst.zoho.com`) and fetch individual pages, rather than bundling the full documentation dump locally. This keeps the repo lean while ensuring accurate, up-to-date answers.
+## Install
 
-### Dedicated skills (full guidance + code examples)
+A plugin install adds the skills, the session hook, and Catalyst MCP. `npx skills add` installs the skills only.
 
-| Service | Skill |
-|---------|-------|
-| Functions (7 types, API Gateway, Security Rules) | `catalyst-functions` |
-| AppSail (PaaS, Docker, managed runtimes) | `catalyst-appsail` |
-| Slate (frontend hosting, Git deploy, SSR) | `catalyst-slate` |
-| Data Store + ZCQL | `catalyst-datastore` |
-| Stratus (object storage, signed URLs) | `catalyst-stratus` |
-| Signals (event bus, publishers, rules, webhooks) | `catalyst-signals` |
-| Data Streams (real-time channels, WebSocket subscribers, token pairs) | `catalyst-datastreams` |
-| SmartBrowz (headless browser, PDF & Screenshot, Browser Logic, Browser Grid, Dataverse) | `catalyst-smartbrowz` |
-| NoSQL (document storage) | `catalyst-nosql` |
-| Authentication + Connections (OAuth) | `catalyst-authentication` |
-| Cache (in-memory key-value, TTL) | `catalyst-cache` |
-| Pricing (free tier, cost estimation) | `catalyst-pricing` |
-| SDKs (Node.js, Web, Python, Java, Android, iOS, Flutter) | `catalyst-sdk` |
-| Zia Services (OCR, face/text analytics, moderation) | `catalyst-zia` |
-| QuickML (ML pipelines, AutoML, LLM Serving, RAG) | `catalyst-quickml` |
-| Zoho MCP (`CatalystbyZoho_*` tools) | `catalyst-zoho-mcp` |
-| Job Scheduling (job pools, immediate jobs, crons) | `catalyst-job-scheduling` |
-| Switch the regional MCP data center | `catalyst-switch-dc` |
-| Project setup, CLI, environments, architecture | `catalyst-basics` |
+### Claude Code
 
-### Also covered (via reference files, no dedicated skill)
-
-Circuits (workflows), Pipelines (CI/CD), ConvoKraft (chatbots), Logs, APM, Alerts, GitHub integration, VS Code Extension, REST APIs. These topics appear in architecture guides and SDK references: agents will find relevant guidance but won't have a dedicated step-by-step skill.
-
-## Installation
-
-### Option 1: Agent Skills CLI
-
-Install with a single command. It works with Cursor, Claude Code, Codex, Copilot, Windsurf, and any other Agent Skills-compatible tool:
-
-```bash
-npx skills add catalystbyzoho/agent-skills
+```
+/plugin marketplace add catalystbyzoho/agent-skills#v1.0.0
+/plugin install catalyst-by-zoho@catalyst-by-zoho
 ```
 
-The CLI automatically detects which AI tools you have configured and installs the skills in the right location for each one. It has no git ref flag, so this install follows the repository default branch.
+The plugin starts on IN. Change the data center in plugin settings, or run `switch-dc`. Details: [`claude-code.md`](skills/catalyst-basics/references/setup/claude-code.md).
 
----
-
-### Option 2: Claude Code (Plugin)
-
-> **Prerequisites:** You must have the [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code/overview) installed. Open your **system terminal** (not the Claude Code desktop app or web interface) and start a session with `claude` before running the commands below.
-
-**Steps:**
-
-1. Register this repository as a plugin marketplace source, pinned to the `v1.0.0` tag:
-   ```
-   /plugin marketplace add catalystbyzoho/agent-skills#v1.0.0
-   ```
-
-2. Install the Catalyst skill plugin:
-   ```
-   /plugin install catalyst-by-zoho@catalyst-by-zoho
-   ```
-
-   > **Moving from `catalystbyzoho/claude-plugin`?** That repository is retired and publishes the same marketplace and plugin name. Run `/plugin marketplace remove catalyst-by-zoho` first, then add this repository as above.
-
-3. Set up Zoho MCP so Claude can manage Catalyst infrastructure (create tables, cache) directly from the conversation:
-   1. Go to [mcp.zoho.com](https://mcp.zoho.com) → create or open an MCP server
-   2. Under **Tools → Config Tools**, search for **"Catalyst by Zoho"** and add it
-   3. Under **Connections**, set authorization to **"On Demand"**
-   4. Copy your MCP server URL (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
-   5. Add the URL to your tool's MCP config (the plugin already ships Catalyst's regional MCP servers; use this only for a custom server)
-
-   > For full details and verification steps, see the [Zoho MCP setup section](#zoho-mcp-setup-recommended-all-tools) below.
-
-
-### Option 3: Cursor
-
-Install the Catalyst by Zoho plugin. Cursor reads `.cursor-plugin/plugin.json`, which loads `skills/`, the session hook under `platforms/cursor/hooks/`, and the IN MCP server `zcatalyst`:
+### Cursor
 
 ```bash
 git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
+mkdir -p ~/.cursor/plugins/local
+rm -rf ~/.cursor/plugins/local/catalyst-by-zoho
+cp -R agent-skills ~/.cursor/plugins/local/catalyst-by-zoho
 ```
 
-Add that checkout as a local Cursor plugin, or install the marketplace listing when it is available. The plugin starts on IN. If your account is in another data center, add your own server under a different name in `~/.cursor/mcp.json`, keep the servers already in that file, then turn off `zcatalyst` in Cursor Settings → MCP and click Connect. You can add the regional server from the terminal. See `skills/catalyst-basics/references/setup/cursor.md`.
+Restart Cursor. The plugin starts on IN. For another data center, add a differently named server and turn `zcatalyst` off. Details: [`cursor.md`](skills/catalyst-basics/references/setup/cursor.md).
 
-### Option 3b: Codex
+### Codex
 
 ```bash
 codex plugin marketplace add catalystbyzoho/agent-skills --ref v1.0.0
 codex plugin add catalyst-by-zoho@catalyst-by-zoho
 ```
 
-Restart Codex afterwards. The plugin ships one `zcatalyst-<dc>` MCP server per data center. IN is enabled by default; to change it, ask Codex to "Switch Catalyst MCP to `<DC>`".
+IN is enabled by default. To switch, ask Codex to switch Catalyst MCP to your data center. Details: [`codex.md`](skills/catalyst-basics/references/setup/codex.md).
 
-### Option 3c: Google Antigravity
+### GitHub Copilot
 
-```bash
-git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
-cd agent-skills
-agy plugin validate .
-agy plugin install .
-```
-
-The plugin installs disabled until you open `/plugin`, turn it on and enter `DC_DOMAIN` (the domain for your data center: `in`, `com`, `eu`, `com.au`, `ca`, `sa`, `jp` or `ae`). See `skills/catalyst-basics/references/setup/antigravity.md`.
-
-### Option 4: GitHub Copilot
-
-**Plugin install (Copilot CLI):**
 ```bash
 copilot plugin marketplace add catalystbyzoho/agent-skills
 copilot plugin install catalyst-by-zoho@catalyst-by-zoho
 ```
-Copilot's marketplace add takes no git ref, so this install follows the repository default branch.
-The Copilot plugin starts on IN (`https://zcatalyst.zohomcp.in/mcp/message`). If your account is in another data center, disable `zcatalyst` and add a server under a different name. The plugin server keeps the name `zcatalyst`:
+
+The plugin starts on IN. For another data center, disable `zcatalyst` and add a differently named server. Details: [`github-copilot.md`](skills/catalyst-basics/references/setup/github-copilot.md).
+
+### Antigravity
 
 ```bash
-copilot mcp disable zcatalyst
-copilot mcp add --transport http zcatalyst-eu https://zcatalyst.zohomcp.eu/mcp/message
+git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
+cd agent-skills
+agy plugin install .
 ```
 
-See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
+Open `/plugin`, turn the plugin on, and enter `DC_DOMAIN` for your data center. Details: [`antigravity.md`](skills/catalyst-basics/references/setup/antigravity.md).
 
-**Or, skills only (manual):**
+### Windsurf and other tools
 
-1. Clone the repo:
-   ```bash
-   git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
-   ```
-2. **Append** the contents of `skills/catalyst-by-zoho/SKILL.md` to your project's `.github/copilot-instructions.md`. Do not replace the file if it already has content.
+Clone the repo and point the tool at `skills/`, or copy `skills/` into the folder that tool reads.
 
-   > **Strip the frontmatter first.** `SKILL.md` starts with a YAML frontmatter block that `copilot-instructions.md` does not support. Remove everything between and including the opening and closing `---` lines before appending:
-   > ```
-   > ---
-   > name: catalyst-by-zoho
-   > description: >
-   >   ...
-   > ---
-   > ```
-   > Everything after the second `---` is the skill content, and that's what you append.
+## Data center and MCP
 
-   Quick one-liner to append with frontmatter stripped:
-   ```bash
-   awk '/^---/{f++; next} f>=2' skills/catalyst-by-zoho/SKILL.md >> .github/copilot-instructions.md
-   ```
-
-3. Copy the `skills/` folder into `.github/` for the agent to load reference files on demand
-
-### Option 5: Windsurf
-
-1. Clone the repo:
-   ```bash
-   git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
-   ```
-2. Copy `skills/` into your project's `.windsurfrules/` directory
-
-### Option 6: Any other AI tool (Manual)
-
-1. Clone the repo:
-   ```bash
-   git clone --branch v1.0.0 https://github.com/catalystbyzoho/agent-skills.git
-   ```
-2. Point your AI tool to the `skills/` directory, or copy its contents to wherever your tool reads skill/instruction files
-
-### Zoho MCP setup (recommended, all tools)
-
-To let the AI manage Catalyst infrastructure (create tables, query data, manage cache/buckets) directly:
-
-1. Create a Zoho MCP server at [mcp.zoho.com](https://mcp.zoho.com)
-2. Add **"Catalyst by Zoho"** tools to the server
-3. Enable **"On Demand"** authorization (not "Authorization via Connection")
-4. Copy your MCP server URL: go to the **Connect tab** → **Server URL** field (format: `https://<server>-<org>.zohomcp.com/mcp/<token>/message`)
-5. Add it to your tool's MCP config (the plugin already ships Catalyst's regional MCP servers; use this only for a custom server)
-
-> **Note:** Claude Code gets one `zcatalyst` server whose data center is the plugin's `dc_domain` setting (default `in`); change it in `/config` or the plugin's settings, or run the `switch-dc` command. GitHub Copilot and Cursor start on IN; another data center adds a differently named server and turns the plugin server off. In Cursor, add that server in `~/.cursor/mcp.json`, then turn `zcatalyst` off in Cursor Settings → MCP and click Connect. Codex ships one `zcatalyst-<dc>` server per data center because it does not expand variables in the server URL. Codex enables `zcatalyst-in` by default and disables the other seven; switch DC by enabling the matching server and disabling the rest. See `skills/catalyst-zoho-mcp/references/dc-switching.md`.
-
-See `skills/catalyst-zoho-mcp/references/zoho-mcp.md` for detailed setup and verification steps.
-
-## What the skill enables
-
-- **Architecture recommendations:** get Catalyst-specific service picks for your use case
-- **Production-ready code generation:** correct handler signatures, SDK patterns, `catalyst-config.json`, and project structure that works with `catalyst deploy`
-- **Platform migration guidance:** maps AWS, GCP, Azure, Vercel, Firebase, Supabase, and Heroku services to Catalyst equivalents
-- **Infrastructure management via Zoho MCP:** create tables, insert data, run ZCQL queries, manage cache/buckets directly from the AI conversation
-- **Pricing estimation:** detailed cost breakdowns with unit prices and free tier offsets
+Plugin MCP starts on IN unless the client setup page says otherwise. Switch steps for every client: [`dc-switching.md`](skills/catalyst-zoho-mcp/references/dc-switching.md). A custom Zoho MCP server: [`zoho-mcp.md`](skills/catalyst-zoho-mcp/references/zoho-mcp.md).
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-Maintainers releasing to the five plugin directories should follow [PUBLISHING.md](PUBLISHING.md).
-
-## About CATALYST.md
-
-`CATALYST.md` at the repo root is a **lightweight MCP routing stub**. It contains only
-the minimal context needed for MCP-enabled tools (e.g. Claude Code with Zoho MCP connected)
-to discover and invoke `CatalystbyZoho_*` tools correctly.
-
-**It is not a replacement for the full skill.** If you are building a Catalyst application,
-always use `skills/catalyst-by-zoho/SKILL.md` (and its `references/` folder), which includes
-the complete service catalog, SDK patterns, handler signatures, architecture guidance, and
-all reference docs. `CATALYST.md` alone is insufficient for app development.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Maintainers releasing plugins should follow [PUBLISHING.md](PUBLISHING.md).
 
 ## License
 
-This project is licensed under the Apache 2.0 License. See the [LICENSE](LICENSE) file for details.
+Apache 2.0. See [LICENSE](LICENSE).
 
 ## Resources
 
 - [Catalyst Documentation](https://docs.catalyst.zoho.com/en/)
 - [Catalyst Pricing](https://catalyst.zoho.com/pricing.html)
 - [Catalyst GitHub](https://github.com/catalystbyzoho)
-- [Zoho MCP](https://mcp.zoho.com/)
