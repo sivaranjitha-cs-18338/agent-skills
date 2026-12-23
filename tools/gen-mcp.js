@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates the MCP configs (platforms/claude/.mcp.json for Claude Code: one server driven by
 // userConfig; platforms/cursor/.mcp.json and platforms/codex/.mcp.json: one server per Catalyst
-// data center; platforms/copilot: one server driven by the DC_DOMAIN environment variable) and
+// data center; platforms/copilot: one IN server with a literal URL) and
 // verifies the DC URLs in dc-switching.md and zoho-mcp.md match them.
 // Usage: node tools/gen-mcp.js [--check]
 const fs = require('fs');
@@ -29,7 +29,8 @@ const url = (tld) => `https://zcatalyst.zohomcp.${tld}/mcp/message`;
 // does the same with a `variables` entry; Cursor and Codex get one literal server per DC
 // because they do not expand variables in `url`. Cursor has no per-server enable flag, so
 // the user turns on one. Codex ships `enabled` flags: IN on, the other seven off. Copilot
-// reads ${DC_DOMAIN} from the environment.
+// ships one literal IN URL: it has no user prompt, rejects `${DC_DOMAIN:-in}` in a plugin
+// MCP URL, and ignores `enabled: false` / `disabled: true`, so eight servers would all turn on.
 const multi = JSON.stringify(
   {
     mcpServers: Object.fromEntries(
@@ -101,18 +102,18 @@ const antigravity = JSON.stringify(
   2
 ) + '\n';
 
-// Copilot CLI expands ${VAR} in an MCP url from the environment, but has no prompt and no default for
-// a host: `${VAR:-in}` is rejected with `mcpServers.zcatalyst.url: Invalid url` (verified on Copilot
-// CLI 1.0.129), and the plugin manifest has no user-config block to prompt from. The host is
-// `zcatalyst.zohomcp.${DC_DOMAIN}`, so DC_DOMAIN must be exported before Copilot starts. A user who
-// wants a default overrides the server in ~/.copilot/mcp-config.json, where ${VAR:-default} is
-// supported; see dc-switching.md.
+// Copilot has no prompt for a plugin MCP host and rejects `${DC_DOMAIN:-in}` as an invalid URL
+// (verified on Copilot CLI 1.0.129). Shipping all eight servers does not work: Copilot ignores
+// `enabled: false` and `disabled: true` in a plugin and turns every server on. The plugin therefore
+// ships one `zcatalyst` server with the literal IN URL. A user in another data centre disables
+// `zcatalyst` and adds their own server under a different name; with the same name the plugin
+// server wins. See dc-switching.md.
 const copilot = JSON.stringify(
   {
     mcpServers: {
       zcatalyst: {
         type: 'streamable-http',
-        url: url('${DC_DOMAIN}'),
+        url: url('in'),
       },
     },
   },

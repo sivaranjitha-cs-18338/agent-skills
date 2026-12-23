@@ -14,9 +14,9 @@ You should see routing from `catalyst-by-zoho` and the specialized service skill
 
 ## MCP Setup — Confirm the plugin server
 
-The plugin contributes the MCP server automatically via `.mcp.json` — you normally do **not** need a project-level MCP file.
+The plugin starts on IN (`https://zcatalyst.zohomcp.in/mcp/message`). You normally do **not** need a project-level MCP file.
 
-Optional project override — create `.vscode/mcp.json` in your workspace only if you need a different DC URL or a personal Zoho MCP URL. See `../../../catalyst-zoho-mcp/references/dc-switching.md`.
+If the account is in another data center, disable `zcatalyst` and add a regional server under a different name. See `../../../catalyst-zoho-mcp/references/dc-switching.md`.
 
 Confirm MCP is active: open GitHub Copilot Chat in agent mode and check that `ZohoMCP_*` meta-tools appear in the available tools list, or run **Command Palette** (Ctrl+Shift+P / Cmd+Shift+P) → **MCP: List Servers** and verify `zcatalyst` shows as connected.
 

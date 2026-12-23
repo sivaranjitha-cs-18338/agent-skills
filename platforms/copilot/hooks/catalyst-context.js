@@ -605,7 +605,7 @@ function main() {
   }
   if (mcp.found) {
     lines.push(
-      `MCP: the zcatalyst server is configured (data center: ${mcp.dc}, via ${mcp.source} .mcp.json). The plugin ships one server whose host comes from the DC_DOMAIN environment variable, which must be exported before Copilot starts (in, com, eu, com.au, ca, sa, jp, ae). Endpoints are data-center-specific — if MCP calls fail with region/auth errors, DC_DOMAIN may not match the account's DC; update it and restart Copilot. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
+      `MCP: the zcatalyst server is configured (data center: ${mcp.dc}, via ${mcp.source} .mcp.json). The plugin starts on IN. If MCP calls fail with region/auth errors, disable zcatalyst and add a differently named server for the account DC. This hook does NOT verify live MCP connectivity or authentication: before the first MCP resource operation confirm the ZohoMCP_* meta-tools (ZohoMCP_getSchema, ZohoMCP_executeTool, ZohoMCP_listTools, ZohoMCP_getFeatures) are present in the tool list — that is the connectivity signal; the CatalystbyZoho_* names are tool_name values passed to ZohoMCP_executeTool, never visible tools. Expect a one-time authentication on the first call.`
     );
   } else {
     lines.push(
