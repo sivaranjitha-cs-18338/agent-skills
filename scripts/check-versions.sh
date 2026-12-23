@@ -7,7 +7,8 @@ base_ref="${1:-origin/main}"
 cd "$(git rev-parse --show-toplevel)"
 
 base=$(git merge-base "$base_ref" HEAD)
-repo_major=$(sed -n 's/.*"version": *"\([0-9]*\)\..*/\1/p' .claude-plugin/plugin.json | head -1)
+# Skill versions stay on the 2.x line. They are independent of the plugin version.
+skill_major=2
 
 version_of() { sed -n 's/^  version: *"\(.*\)".*/\1/p' | head -1; }
 
@@ -45,8 +46,8 @@ for skill in $changed; do
   fi
 
   if [ -z "$old" ]; then
-    if [ "$now" = "${repo_major}.0.0" ]; then status="ok (new skill)"
-    else status="FAIL: new skill must start at ${repo_major}.0.0"; fail=1; fi
+    if [ "$now" = "${skill_major}.0.0" ]; then status="ok (new skill)"
+    else status="FAIL: new skill must start at ${skill_major}.0.0"; fail=1; fi
     old="new"
   elif [ "$now" = "$old" ]; then
     status="FAIL: changed but not bumped"; fail=1
@@ -59,12 +60,21 @@ for skill in $changed; do
 done
 
 # The unified plugin version (manifest.source.json, synced to every platform manifest)
-# must also go up whenever any skill changed. Fix with: node tools/bump-plugin-version.js
+# is compared with the last published vMAJOR.MINOR.PATCH tag. Date tags such as
+# v2026.11.26-87c18dc are not plugin versions. Until the first plugin tag exists,
+# the plugin version is 1.0.0.
 plugin_version() { sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' | head -1; }
 plugin_now=$(plugin_version < manifest.source.json)
-plugin_old=$(git show "${base}:manifest.source.json" 2>/dev/null | plugin_version || true)
-[ -z "$plugin_old" ] && plugin_old=$(git show "${base}:.claude-plugin/plugin.json" | plugin_version)
-if greater "$plugin_now" "$plugin_old"; then pstatus="ok"; else pstatus="FAIL: skills changed but plugin version not bumped"; fail=1; fi
+published=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1 || true)
+if [ -z "$published" ]; then
+  plugin_old="unpublished"
+  if [ "$plugin_now" = "1.0.0" ]; then pstatus="ok (first marketplace version)"
+  else pstatus="FAIL: first marketplace plugin version must be 1.0.0"; fail=1; fi
+else
+  plugin_old="$published"
+  if greater "$plugin_now" "$plugin_old"; then pstatus="ok"
+  else pstatus="FAIL: skills changed but plugin version not bumped"; fail=1; fi
+fi
 printf "%-28s %-8s %-8s %s\n" "(plugin)" "$plugin_old" "$plugin_now" "$pstatus"
 
 exit "$fail"

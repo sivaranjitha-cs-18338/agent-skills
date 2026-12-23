@@ -21,6 +21,7 @@ jobs:
 
       - name: Fetch the comparison branch
         run: |
+          git fetch --tags origin
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git fetch origin "${{ github.base_ref }}"
             echo "VERSION_BASE=origin/${{ github.base_ref }}" >> "$GITHUB_ENV"
